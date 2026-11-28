@@ -170,4 +170,18 @@ class PvBessTest {
         assertEquals(1.0, r.probNegative, 1e-12)
         assertTrue(r.p90 <= r.p50 && r.p50 <= r.p10)
     }
+
+    @Test fun breakEvenMatchesPythonReference() {
+        // tools/pvbess_reference.py break_even(fixture repeated 26x) -> (0.72033997, 1.44828491)
+        val txt = javaClass.classLoader!!.getResource("fixture_14days.json")!!.readText()
+        val a = org.json.JSONObject(txt).getJSONArray("hours")
+        val one = (0 until a.length()).map { val r = a.getJSONArray(it); HourIn(r.getLong(0), r.getDouble(1), r.getDouble(2)) }
+        val hours = (0 until 26).flatMap { k -> one.map { it.copy(dayKey = it.dayKey + 14L * k) } }
+        val inp = PvBessInput()
+        val b = PvBess.breakEven(hours, inp)
+        assertEquals(0.7203399658203125, b.priceFactor!!, 1e-6)
+        assertEquals(1.448284912109375, b.capexFactor!!, 1e-6)
+        val atPf = inp.copy(priceFactor = b.priceFactor!!)
+        assertEquals(0.0, PvBess.invest(PvBess.simulateYear(hours, atPf), atPf).npv, 2000.0)
+    }
 }

@@ -46,6 +46,10 @@ data class PvBessInput(
 /** One hour of input data: real price and real PV output per kWp. */
 data class HourIn(val dayKey: Long, val price: Double, val pvKwPerKwp: Double)
 
+/** Multipliers at which NPV = 0 (relative to the given input), with the matching average price and CAPEX. */
+data class BreakEven(val priceFactor: Double?, val avgPrice: Double?, val avgPriceNow: Double,
+                     val capexFactor: Double?, val capex: Double?)
+
 data class YearSim(
     val hours: Int,
     val pvMwh: Double,
@@ -271,6 +275,29 @@ object PvBess {
         val inp = base.copy(priceFactor = f.priceFactor, pvFactor = f.pvFactor, capexFactor = f.capexFactor, opexFactor = f.opexFactor)
         val sim = simulateYear(hours, inp)
         Scenario(name, sim, invest(sim, inp))
+    }
+
+    /**
+     * Break-even: the multiplier of all prices (and the matching average price) and of CAPEX at which NPV = 0,
+     * everything else at the given input. Bisection; null if NPV stays on one side within the search range.
+     */
+    fun breakEven(hours: List<HourIn>, base: PvBessInput): BreakEven {
+        fun bisect(lo0: Double, hi0: Double, f: (Double) -> Double): Double? {
+            var lo = lo0; var hi = hi0
+            val flo = f(lo); val fhi = f(hi)
+            if (flo == 0.0) return lo
+            if (flo * fhi > 0) return null
+            repeat(40) {
+                val mid = (lo + hi) / 2
+                if (f(mid) * flo > 0) lo = mid else hi = mid
+                if (hi - lo < 1e-4) return (lo + hi) / 2
+            }
+            return (lo + hi) / 2
+        }
+        val baseSim = simulateYear(hours, base)
+        val pf = bisect(0.2, 2.0) { k -> val inp = base.copy(priceFactor = base.priceFactor * k); invest(simulateYear(hours, inp), inp).npv }
+        val cf = bisect(0.2, 3.0) { k -> invest(baseSim, base.copy(capexFactor = base.capexFactor * k)).npv }
+        return BreakEven(pf, pf?.let { baseSim.avgPrice * it }, baseSim.avgPrice, cf, cf?.let { invest(baseSim, base).capex * it })
     }
 
     /** NPV when one input moves by −/+ [delta] (relative), all else at base. */

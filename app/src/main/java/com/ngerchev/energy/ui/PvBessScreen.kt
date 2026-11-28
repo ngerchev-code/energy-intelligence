@@ -46,6 +46,7 @@ private data class PvBessResult(
     val scenarios: List<Scenario>, val sens: List<Sensitivity>, val hours: Int, val from: String, val to: String,
     val years: List<Triple<Int, YearSim, Investment>>,
     val risk: com.ngerchev.energy.logic.Risk?,
+    val breakEven: com.ngerchev.energy.logic.BreakEven,
 )
 
 /** PV + BESS investment calculator on real prices (ENTSO-E, last 12 months) and a real PV year (PVGIS). */
@@ -73,7 +74,8 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
                 PvBess.scenarios(hours, input), PvBess.sensitivity(hours, input), hours.size,
                 fmtTime(year.hours.first().first.atZone(z)), fmtTime(year.hours.last().first.atZone(z)),
                 yearHours.map { (y, hs) -> val ys = PvBess.simulateYear(hs, input); Triple(y, ys, PvBess.invest(ys, input)) },
-                if (yearHours.size > 1) com.ngerchev.energy.logic.PvBessRisk.run(yearHours.map { it.second }, input, sim) else null)
+                if (yearHours.size > 1) com.ngerchev.energy.logic.PvBessRisk.run(yearHours.map { it.second }, input, sim) else null,
+                PvBess.breakEven(hours, input))
         }
         busy = false
     }
@@ -148,6 +150,17 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
                 }
             } else item {
                 Label("Диапазон по метеогодини 2019–2023 засега има за Плевен.")
+            }
+            item {
+                val b = r.breakEven
+                Tile {
+                    SectionTitle("Точка на нулев NPV", "при останалите допускания")
+                    KeyValue("Цени на тока", b.priceFactor?.let { "${if (it < 1) "−" else "+"}${fmt1(kotlin.math.abs(1 - it) * 100)} %" } ?: "извън ±80 %")
+                    b.avgPrice?.let { KeyValue("Средна цена при NPV = 0", "${fmt1(it)} €/MWh (сега ${fmt1(b.avgPriceNow)})") }
+                    KeyValue("CAPEX", b.capexFactor?.let { "${if (it < 1) "−" else "+"}${fmt1(kotlin.math.abs(it - 1) * 100)} % · ${eur(b.capex ?: 0.0)}" } ?: "извън диапазона")
+                    Label("Колко могат да се влошат цените или инвестицията, преди проектът да спре да носи изискваната доходност. " +
+                        "Цените се мащабират за всички часове на годината, батерията се пресмята наново.")
+                }
             }
             r.risk?.let { k ->
                 item {
@@ -340,7 +353,7 @@ private fun investReport(r: PvBessResult, input: PvBessInput, site: com.ngerchev
                          year: com.ngerchev.energy.data.PriceYear) =
     com.ngerchev.energy.logic.PvBessReport.build(
         input, site.name, site.year, site.kwhPerKwp, year.source, r.from, r.to,
-        year.retrievedAt ?: java.time.ZonedDateTime.now(), r.sim, r.inv, r.base, r.baseInv, r.scenarios, r.sens, r.years, r.risk,
+        year.retrievedAt ?: java.time.ZonedDateTime.now(), r.sim, r.inv, r.base, r.baseInv, r.scenarios, r.sens, r.years, r.risk, r.breakEven,
         com.ngerchev.energy.logic.PvBessExplain.explain(r.sim, r.inv, r.base, r.baseInv, r.scenarios, r.sens,
             r.years.map { it.third.npv }, input),
     )

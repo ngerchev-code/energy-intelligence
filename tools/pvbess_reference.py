@@ -123,3 +123,21 @@ if __name__ == "__main__":
     print(f"revenue: pv_direct={acc['rev_pv']:.0f} shifted={acc['shift']:.0f} arbitrage={acc['arb']:.0f} "
           f"total={acc['rev_pv'] + acc['shift'] + acc['arb']:.0f}")
     print(f"capex={capex:.0f} opex={opex:.0f} NPV={n:.0f} IRR={'%.2f%%' % (r * 100) if r is not None else '-'}")
+
+
+def break_even(hs, a=BASE):
+    """Price and CAPEX multipliers at which NPV = 0 (same bisection as PvBess.breakEven)."""
+    def bisect(lo, hi, f):
+        flo, fhi = f(lo), f(hi)
+        if flo == 0: return lo
+        if flo * fhi > 0: return None
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            if f(mid) * flo > 0: lo = mid
+            else: hi = mid
+            if hi - lo < 1e-4: return (lo + hi) / 2
+        return (lo + hi) / 2
+    base = simulate(hs, a)
+    pf = bisect(0.2, 2.0, lambda k: invest(simulate(hs, dict(a, pf=a["pf"] * k)), dict(a, pf=a["pf"] * k))[2])
+    cf = bisect(0.2, 3.0, lambda k: invest(base, dict(a, cf=a["cf"] * k))[2])
+    return pf, cf

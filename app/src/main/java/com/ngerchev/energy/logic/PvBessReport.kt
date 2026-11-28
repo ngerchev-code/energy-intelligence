@@ -15,7 +15,7 @@ object PvBessReport {
         priceFrom: String, priceTo: String, dataAsOf: ZonedDateTime,
         sim: YearSim, inv: Investment, base: YearSim, baseInv: Investment,
         scenarios: List<Scenario>, sens: List<Sensitivity>, years: List<Triple<Int, YearSim, Investment>>,
-        risk: Risk?, ex: Explanation,
+        risk: Risk?, be: BreakEven, ex: Explanation,
     ): Report {
         val lines = listOf(
             "Обект" to "PV ${inp.pvMwp} MWp + BESS ${inp.bessMw} MW / ${inp.bessMwh} MWh, присъединяване ${inp.gridMw} MW",
@@ -53,6 +53,11 @@ object PvBessReport {
             "Приход година 1: P90 ${e(risk.revP90)}, P50 ${e(risk.revP50)}, P10 ${e(risk.revP10)}.",
             "Обхваща вариацията между дните и годините на времето; НЕ обхваща промяна на нивото на цените, CAPEX или регулацията – виж сценариите и чувствителността.",
             "Същият метод и генератор в tools/uncertainty.py дават същите числа.",
+        )
+        sections += "Точка на нулев NPV" to listOf(
+            "Цени: " + (be.priceFactor?.let { "NPV = 0 при множител ${String.format(Locale("bg"), "%.3f", it)} – средна цена " +
+                "${String.format(Locale("bg"), "%.1f", be.avgPrice ?: 0.0)} €/MWh (сега ${String.format(Locale("bg"), "%.1f", be.avgPriceNow)})" } ?: "извън диапазона 0,2–2,0"),
+            "CAPEX: " + (be.capexFactor?.let { "NPV = 0 при множител ${String.format(Locale("bg"), "%.3f", it)} – ${e(be.capex ?: 0.0)}" } ?: "извън диапазона 0,2–3,0"),
         )
         if (years.size > 1) sections += "По метеогодини (същите цени)" to years.map { (y, ys, yi) ->
             "$y: PV ${n0(ys.pvMwh)} MWh, NPV ${e(yi.npv)}, IRR ${yi.irr?.let(::p1) ?: "—"}"
