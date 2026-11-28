@@ -46,8 +46,8 @@ fun ReportsScreen(data: MarketData, padding: PaddingValues) {
                 Label("Данни към ${fmtTime(r.dataAsOf)} · изготвен ${fmtTime(r.generatedAt)}")
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Chip("Експорт CSV (Excel)", false) { share(ctx, r, csv = true) }
-                    Chip("Експорт PDF", false) { share(ctx, r, csv = false) }
+                    Chip("Експорт CSV (Excel)", false) { shareReport(ctx, r, csv = true) }
+                    Chip("Експорт PDF", false) { shareReport(ctx, r, csv = false) }
                 }
             }
         }
@@ -60,10 +60,10 @@ fun ReportsScreen(data: MarketData, padding: PaddingValues) {
     }
 }
 
-private fun share(ctx: Context, r: Report, csv: Boolean) {
+internal fun shareReport(ctx: Context, r: Report, csv: Boolean,
+                         name: String = "energo-${r.kind.name.lowercase()}-${r.generatedAt.toLocalDate()}") {
     runCatching {
         val dir = File(ctx.cacheDir, "reports").apply { mkdirs() }
-        val name = "energo-${r.kind.name.lowercase()}-${r.generatedAt.toLocalDate()}"
         val file = if (csv) File(dir, "$name.csv").apply { writeText(Reports.csv(r)) } else File(dir, "$name.pdf").also { pdf(r, it) }
         val uri = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", file)
         val i = Intent(Intent.ACTION_SEND).setType(if (csv) "text/csv" else "application/pdf")
@@ -84,11 +84,21 @@ private fun pdf(r: Report, out: File) {
     var page = doc.startPage(PdfDocument.PageInfo.Builder(w, h, pageNo).create())
     var y = m
     fun line(text: String, p: Paint, gap: Float = 15f) {
-        if (y + gap > h - m) {
-            doc.finishPage(page); pageNo++
-            page = doc.startPage(PdfDocument.PageInfo.Builder(w, h, pageNo).create()); y = m
+        // wrap on words to the page width
+        val rows = mutableListOf<String>(); var cur = ""
+        text.split(" ").forEach { word ->
+            val t = if (cur.isEmpty()) word else "$cur $word"
+            if (p.measureText(t) > w - 2 * m && cur.isNotEmpty()) { rows += cur; cur = word } else cur = t
         }
-        page.canvas.drawText(text.take(100), m, y + p.textSize, p); y += gap
+        rows += cur
+        rows.forEachIndexed { i, row ->
+            val g = if (i == rows.lastIndex) gap else p.textSize + 3f
+            if (y + g > h - m) {
+                doc.finishPage(page); pageNo++
+                page = doc.startPage(PdfDocument.PageInfo.Builder(w, h, pageNo).create()); y = m
+            }
+            page.canvas.drawText(row, m, y + p.textSize, p); y += g
+        }
     }
     line(r.title, title, 24f)
     line("Данни към ${r.dataAsOf} · изготвен ${r.generatedAt}", muted, 20f)

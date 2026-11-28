@@ -154,4 +154,20 @@ class PvBessTest {
         assertTrue(ex.risks.any { it.contains("DSCR") })
         assertEquals(150.0, inv.rows[0].revenue, 1e-9)   // explanation does not change the result
     }
+
+    @Test fun riskMatchesPythonReference() {
+        // tools/uncertainty.py run_hours([fixture, fixture with PV x 0.9], samples=200, seed=42)
+        val txt = javaClass.classLoader!!.getResource("fixture_14days.json")!!.readText()
+        val a = org.json.JSONObject(txt).getJSONArray("hours")
+        val y1 = (0 until a.length()).map { val r = a.getJSONArray(it); HourIn(r.getLong(0) - 719163, r.getDouble(1), r.getDouble(2)) }
+        val y2 = y1.map { it.copy(pvKwPerKwp = it.pvKwPerKwp * 0.9) }
+        val inp = PvBessInput()
+        val r = com.ngerchev.energy.logic.PvBessRisk.run(listOf(y1, y2), inp, PvBess.simulateYear(y1, inp), 200, 42L)!!
+        assertEquals(-18193491.174922436, r.p90, 0.5)
+        assertEquals(-18059489.757107854, r.p50, 0.5)
+        assertEquals(-17929758.643197797, r.p10, 0.5)
+        assertEquals(110080.90941653191, r.revP50, 0.01)
+        assertEquals(1.0, r.probNegative, 1e-12)
+        assertTrue(r.p90 <= r.p50 && r.p50 <= r.p10)
+    }
 }

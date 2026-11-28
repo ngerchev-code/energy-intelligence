@@ -45,6 +45,7 @@ private data class PvBessResult(
     val sim: YearSim, val inv: Investment, val base: YearSim, val baseInv: Investment,
     val scenarios: List<Scenario>, val sens: List<Sensitivity>, val hours: Int, val from: String, val to: String,
     val years: List<Triple<Int, YearSim, Investment>>,
+    val risk: com.ngerchev.energy.logic.Risk?,
 )
 
 /** PV + BESS investment calculator on real prices (ENTSO-E, last 12 months) and a real PV year (PVGIS). */
@@ -65,15 +66,14 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
         result = withContext(Dispatchers.Default) {
             val hours = buildHours(year, site)
             val sim = PvBess.simulateYear(hours, input)
+            val yearHours = pvYears?.sites?.filter { it.name == site.name }?.map { it.year to buildHours(year, it) }.orEmpty()
             val base = PvBess.staticBaseline(hours, input)
             val z = com.ngerchev.energy.data.EnergyParser.SOFIA
             PvBessResult(sim, PvBess.invest(sim, input), base, PvBess.invest(base, input),
                 PvBess.scenarios(hours, input), PvBess.sensitivity(hours, input), hours.size,
                 fmtTime(year.hours.first().first.atZone(z)), fmtTime(year.hours.last().first.atZone(z)),
-                pvYears?.sites?.filter { it.name == site.name }?.map { y ->
-                    val ys = PvBess.simulateYear(buildHours(year, y), input)
-                    Triple(y.year, ys, PvBess.invest(ys, input))
-                }.orEmpty())
+                yearHours.map { (y, hs) -> val ys = PvBess.simulateYear(hs, input); Triple(y, ys, PvBess.invest(ys, input)) },
+                if (yearHours.size > 1) com.ngerchev.energy.logic.PvBessRisk.run(yearHours.map { it.second }, input, sim) else null)
         }
         busy = false
     }
@@ -148,6 +148,24 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
                 }
             } else item {
                 Label("Диапазон по метеогодини 2019–2023 засега има за Плевен.")
+            }
+            r.risk?.let { k ->
+                item {
+                    Tile {
+                        SectionTitle("Несигурност на NPV", "${k.samples} извадки · ${k.meteoYears} метеогодини")
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Stat("P90 · млн. €", mln(k.p90), "", EColors.Coral, EColors.Bg)
+                            Stat("P50 · млн. €", mln(k.p50), "", EColors.Text, EColors.Bg)
+                            Stat("P10 · млн. €", mln(k.p10), "", EColors.Lime, EColors.Bg)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        KeyValue("Вероятност NPV < 0", "${fmt1(k.probNegative * 100)} %")
+                        KeyValue("Приход год. 1 (P90 … P10)", "${eur(k.revP90)} … ${eur(k.revP10)}")
+                        Label("P90 = с 90 % вероятност NPV е поне толкова. Реалните дни се теглят случайно в рамките на " +
+                            "същия месец, с реална метеогодина (сезонен бутстрап, seed 42 – винаги едни и същи числа). " +
+                            "Не обхваща промяна на нивото на цените – за това са сценариите и чувствителността.")
+                    }
+                }
             }
             item {
                 val ex = remember(r) {
@@ -228,6 +246,18 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
                 }
             }
         }
+        result?.let { rr ->
+            item {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                Tile {
+                    SectionTitle("Отчет за експерта", "входни данни, резултати, проверки")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Chip("Експорт PDF", false) { shareReport(ctx, investReport(rr, input, site, year), csv = false, name = "pvbess-${site.name}-${java.time.LocalDate.now()}") }
+                        Chip("Експорт CSV", false) { shareReport(ctx, investReport(rr, input, site, year), csv = true, name = "pvbess-${site.name}-${java.time.LocalDate.now()}") }
+                    }
+                }
+            }
+        }
         item {
             Tile {
                 SectionTitle("Обект")
@@ -305,3 +335,14 @@ private fun Tornado(s: Sensitivity, base: Double, span: Double) {
         Label("${eur(minOf(s.low, s.high))} … ${eur(maxOf(s.low, s.high))}")
     }
 }
+
+private fun investReport(r: PvBessResult, input: PvBessInput, site: com.ngerchev.energy.data.PvSite,
+                         year: com.ngerchev.energy.data.PriceYear) =
+    com.ngerchev.energy.logic.PvBessReport.build(
+        input, site.name, site.year, site.kwhPerKwp, year.source, r.from, r.to,
+        year.retrievedAt ?: java.time.ZonedDateTime.now(), r.sim, r.inv, r.base, r.baseInv, r.scenarios, r.sens, r.years, r.risk,
+        com.ngerchev.energy.logic.PvBessExplain.explain(r.sim, r.inv, r.base, r.baseInv, r.scenarios, r.sens,
+            r.years.map { it.third.npv }, input),
+    )
+
+private fun mln(v: Double) = fmt2(v / 1e6)
