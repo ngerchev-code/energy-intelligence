@@ -37,6 +37,7 @@ import com.ngerchev.energy.logic.YearSim
 import com.ngerchev.energy.logic.buildHours
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -46,7 +47,7 @@ private data class PvBessResult(
     val scenarios: List<Scenario>, val sens: List<Sensitivity>, val hours: Int, val from: String, val to: String,
     val years: List<Triple<Int, YearSim, Investment>>,
     val risk: com.ngerchev.energy.logic.Risk?,
-    val breakEven: com.ngerchev.energy.logic.BreakEven,
+    val breakEven: com.ngerchev.energy.logic.BreakEven?,   // null while the second stage is still computing
 )
 
 /** PV + BESS investment calculator on real prices (ENTSO-E, last 12 months) and a real PV year (PVGIS). */
@@ -64,18 +65,28 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
         if (year == null || site == null || year.hours.size < 24 * 30) return@LaunchedEffect
         delay(350)                                   // wait until the slider stops
         busy = true
-        result = withContext(Dispatchers.Default) {
+        // Stage 1: the main result (fast). Stage 2: uncertainty and break-even (≈40 more simulations).
+        // ensureActive() between stages so a newer slider value cancels the old calculation.
+        val first = withContext(Dispatchers.Default) {
             val hours = buildHours(year, site)
             val sim = PvBess.simulateYear(hours, input)
             val yearHours = pvYears?.sites?.filter { it.name == site.name }?.map { it.year to buildHours(year, it) }.orEmpty()
             val base = PvBess.staticBaseline(hours, input)
             val z = com.ngerchev.energy.data.EnergyParser.SOFIA
-            PvBessResult(sim, PvBess.invest(sim, input), base, PvBess.invest(base, input),
+            ensureActive()
+            Triple(hours, yearHours, PvBessResult(sim, PvBess.invest(sim, input), base, PvBess.invest(base, input),
                 PvBess.scenarios(hours, input), PvBess.sensitivity(hours, input), hours.size,
                 fmtTime(year.hours.first().first.atZone(z)), fmtTime(year.hours.last().first.atZone(z)),
                 yearHours.map { (y, hs) -> val ys = PvBess.simulateYear(hs, input); Triple(y, ys, PvBess.invest(ys, input)) },
-                if (yearHours.size > 1) com.ngerchev.energy.logic.PvBessRisk.run(yearHours.map { it.second }, input, sim) else null,
-                PvBess.breakEven(hours, input))
+                null, null))
+        }
+        val (hours, yearHours, r1) = first
+        result = r1
+        result = withContext(Dispatchers.Default) {
+            val be = PvBess.breakEven(hours, input)
+            ensureActive()
+            r1.copy(breakEven = be,
+                risk = if (yearHours.size > 1) com.ngerchev.energy.logic.PvBessRisk.run(yearHours.map { it.second }, input, r1.sim) else null)
         }
         busy = false
     }
@@ -151,8 +162,8 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
             } else item {
                 Label("Диапазон по метеогодини 2019–2023 засега има за Плевен.")
             }
-            item {
-                val b = r.breakEven
+            if (r.breakEven == null) item { Notice("Изчислявам", "Точка на нулев NPV и несигурност (P90/P50/P10)…") }
+            r.breakEven?.let { b -> item {
                 Tile {
                     SectionTitle("Точка на нулев NPV", "при останалите допускания")
                     KeyValue("Цени на тока", b.priceFactor?.let { "${if (it < 1) "−" else "+"}${fmt1(kotlin.math.abs(1 - it) * 100)} %" } ?: "извън ±80 %")
@@ -161,7 +172,7 @@ fun PvBessScreen(data: MarketData, input: PvBessInput, onInput: (PvBessInput) ->
                     Label("Колко могат да се влошат цените или инвестицията, преди проектът да спре да носи изискваната доходност. " +
                         "Цените се мащабират за всички часове на годината, батерията се пресмята наново.")
                 }
-            }
+            } }
             r.risk?.let { k ->
                 item {
                     Tile {
