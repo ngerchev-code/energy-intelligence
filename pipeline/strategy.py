@@ -62,7 +62,7 @@ TECH = [  # (label, keywords) - order matters only for the primary label
 STAGES = [  # strongest / latest stage first
     ("Въведен в експлоатация", ["commissioned", "commissions", "inaugurat", "operational", "begins operation",
                                 "starts operation", "connected to the grid", "switched on", "inaugurates", "launches production",
-                                "opens factory", "opens plant"]),
+                                "opens factory", "opens plant", "installs", "installed", "completes", "completed"]),
     ("Строителство", ["under construction", "construction begins", "breaks ground", "groundbreaking",
                       "starts construction", "begins construction", "construction of"]),
     ("Финансиране / FID", ["final investment decision", "fid", "loan", "financing", "financial close", "secures",
@@ -155,7 +155,9 @@ def classify_project(title: str, summary: str) -> dict | None:
     mw, mwh = extract_capacity(raw)
     money, cur = extract_money(raw)
     stage = None
-    for label, ws in STAGES:
+    if _has(t, ["opens"]) and _has(t, ["factory", "plant", "facility"]) and not _has(t, ["tender", "auction", "call for"]):
+        stage = "Въведен в експлоатация"
+    for label, ws in ([] if stage else STAGES):
         if _has(t, ws):
             stage = label
             break

@@ -25,6 +25,9 @@ class Radar(unittest.TestCase):
         self.assertEqual(c["mw"], 1000.0)
         self.assertIn("PV", c["tech"])
         self.assertIn("Производство", c["tech"])
+        self.assertEqual(c["stage"], "Въведен в експлоатация")
+        c = S.classify_project("Solarpro installs 602 MWh battery system in Bulgaria, setting new regional record", "")
+        self.assertEqual((c["mwh"], c["stage"]), (602.0, "Въведен в експлоатация"))
 
     def test_policy_story(self):
         c = S.classify_project("Bulgaria plans 5% tax on standalone battery revenues, raising investor concerns", "")

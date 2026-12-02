@@ -216,7 +216,7 @@ fun ForumRadarScreen(data: MarketData, padding: PaddingValues) {
                     Text(e.topics.joinToString(" · "), color = EColors.Sand, fontFamily = Body, fontSize = 12.sp)
                 }
                 if (e.notes.isNotBlank()) { Spacer(Modifier.height(6.dp)); BodyText(e.notes, EColors.Muted, 12) }
-                if (e.linkOk == false) { Spacer(Modifier.height(4.dp)); Label("Сайтът не отговори при последната проверка (${e.linkChecked ?: "—"}).", EColors.Coral) }
+                if (e.linkOk == false) { Spacer(Modifier.height(4.dp)); Label("Автоматичната проверка на сайта не успя (${e.linkChecked ?: "—"}) – възможно е сайтът да спира ботове; отвори го ръчно.", EColors.Coral) }
                 Spacer(Modifier.height(10.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ActionPill("Сайт ↗") { openUrl(ctx, e.url) }
