@@ -3,6 +3,9 @@ name: Strategy modules check
 # Manual check of the strategic modules on real data, without touching the public `data` branch.
 on:
   workflow_dispatch:
+  push:
+    branches: ['feature/**']
+    paths: ['pipeline/**', 'data/**', '.github/workflows/strategy-check.yml']
 
 permissions:
   contents: read
