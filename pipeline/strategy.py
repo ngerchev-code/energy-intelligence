@@ -35,8 +35,9 @@ FORUMS_FILE = os.path.join(HERE, "..", "data", "forums.json")
 RADAR_FEEDS = [
     ("bgen_bg", "Balkan Green Energy News – Bulgaria", "https://balkangreenenergynews.com/tag/bulgaria/feed/", "industry"),
     ("bgen", "Balkan Green Energy News", "https://balkangreenenergynews.com/feed/", "industry"),
-    ("ess_bg", "Energy-Storage.news – Bulgaria", "https://www.energy-storage.news/tag/bulgaria/feed/", "industry"),
 ]
+# Older pages of the Bulgaria feed (WordPress ?paged=N), read once a day to cover the radar window.
+DEEP_PAGES = range(2, 9)
 
 BG_WORDS = ["bulgaria", "bulgarian", "sofia", "plovdiv", "varna", "burgas", "pleven", "ruse", "stara zagora",
             "kozloduy", "chaira", "maritsa", "eso ead", "nek ", "bulgargaz", "bulgartransgaz", "lovech",
@@ -416,14 +417,21 @@ def build(out_dir: str, now: dt.datetime, news_items: list[dict], fetch_module, 
         raw = [{"title": n["title"], "summary": n.get("summary_original", ""), "link": n["link"],
                 "source": n["source"], "published": n["published"]} for n in news_items]
         cutoff = now - dt.timedelta(days=180)
-        for fid, fname, url, _tier in RADAR_FEEDS:
+        prev_radar = load_prev("radar.json") or {}
+        deep = prev_radar.get("deep_scan", "")[:10] != iso(now)[:10]
+        jobs = [(fid, fname, url) for fid, fname, url, _t in RADAR_FEEDS]
+        if deep:
+            bg_url = RADAR_FEEDS[0][2]
+            jobs += [(RADAR_FEEDS[0][0], RADAR_FEEDS[0][1], f"{bg_url}?paged={n}") for n in DEEP_PAGES]
+        for fid, fname, url in jobs:
             try:
                 body = fetch_module.http_get(url, timeout=30, retries=1,
                                              accept="application/rss+xml, application/atom+xml, */*")
                 got = fetch_module.parse_feed(body)
                 fetch_module.mark("rss_" + fid, fname, url, True)
             except Exception as e:
-                fetch_module.mark("rss_" + fid, fname, url, False, str(e))
+                if "paged=" not in url:  # running past the last archive page is normal
+                    fetch_module.mark("rss_" + fid, fname, url, False, str(e))
                 continue
             for d in got[:60]:
                 pub = fetch_module.parse_date(d.get("date", ""))
@@ -431,9 +439,9 @@ def build(out_dir: str, now: dt.datetime, news_items: list[dict], fetch_module, 
                     continue
                 raw.append({"title": d["title"], "summary": d.get("summary", ""), "link": d["link"],
                             "source": fname, "published": iso(pub)})
-        prev = (load_prev("radar.json") or {}).get("items", [])
-        items = radar_items(raw, prev, now)
+        items = radar_items(raw, prev_radar.get("items", []), now)
         radar = {"generated_at": iso(now), "summary": radar_summary(items, now), "items": items,
+                 "deep_scan": iso(now) if deep else prev_radar.get("deep_scan"),
                  "method": "Ключови думи и регулярни изрази върху заглавието и резюмето на оригиналната статия. Стойностите не са проверени от редактор."}
         _write(out_dir, "radar.json", radar)
         report["radar"] = len(items)
@@ -487,3 +495,12 @@ if __name__ == "__main__":
     now = dt.datetime.now(UTC).replace(second=0, microsecond=0)
     print(json.dumps(build(out, now, news, fetch, fetch.load_prev), ensure_ascii=False))
     print(json.dumps(list(fetch.STATUS.values()), ensure_ascii=False, indent=1))
+    with open(os.path.join(out, "radar.json"), encoding="utf-8") as fh:
+        r = json.load(fh)
+    print(json.dumps(r["summary"], ensure_ascii=False))
+    for i in r["items"]:
+        print(i["published"][:10], i["country"], i["tech"], i["stage"], i["mw"], i["mwh"], i["money_m"], i["currency"],
+              i["score"], "|", i["title"][:100])
+    with open(os.path.join(out, "forums.json"), encoding="utf-8") as fh:
+        for e in json.load(fh)["events"]:
+            print(e["phase"], e["days_left"], e["score"], e["link"], e["name"])
