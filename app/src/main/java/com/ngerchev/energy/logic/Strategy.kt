@@ -291,7 +291,7 @@ object Plan90 {
         Milestone(LocalDate.of(2026, 12, 7), "Експертна оценка на PV+BESS модела – доц. Владимир Зиновиев (на живо)", null),
         Milestone(LocalDate.of(2026, 12, 16), "Край на ранната цена за Sofia Energy Summit 2027", "https://www.capital.bg/event/357-sofia-energy-summit/"),
         Milestone(LocalDate.of(2027, 2, 22), "Energy Storage Summit 2027, Лондон (22–24.02)", "https://storagesummit.solarenergyevents.com/attend/"),
-        Milestone(LocalDate.of(2027, 3, 2), "Край на 90-дневния план – преглед на резултатите", null),
+        Milestone(LocalDate.of(2027, 3, 3), "Край на 90-дневния план – преглед на резултатите", null),
         Milestone(LocalDate.of(2027, 3, 23), "Sofia Energy Summit 2027 (датата да се потвърди)", "https://www.capital.bg/event/357-sofia-energy-summit/"),
     )
 

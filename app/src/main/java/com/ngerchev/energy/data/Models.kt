@@ -38,6 +38,10 @@ data class MarketData(
     val pvYears: PvProfiles? = null,
     /** „Самоучител“: weekly lessons built on the server every Sunday from the real data. */
     val lessons: List<Lesson> = emptyList(),
+    /** Strategic modules (server): investment radar, forums, BESS lab market indicators. */
+    val radar: com.ngerchev.energy.logic.Radar? = null,
+    val forums: com.ngerchev.energy.logic.Forums? = null,
+    val lab: com.ngerchev.energy.logic.LabData? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

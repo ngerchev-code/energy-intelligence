@@ -36,6 +36,23 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val pvBess = MutableStateFlow(com.ngerchev.energy.logic.PvBessInput())
     val pvSite = MutableStateFlow("Плевен")
 
+    // ---- Strategic modules: owner's profile and 90-day plan (stored on the phone only) ----
+    private val strategyStore = com.ngerchev.energy.data.StrategyStore(app)
+    private val _profile = MutableStateFlow(strategyStore.loadProfile())
+    val profile: StateFlow<Map<String, String>> = _profile.asStateFlow()
+    fun setProfileField(key: String, value: String) {
+        _profile.update { it + (key to value) }
+        strategyStore.saveProfile(_profile.value)
+    }
+    private val _planDone = MutableStateFlow(strategyStore.loadDone())
+    val planDone: StateFlow<Set<String>> = _planDone.asStateFlow()
+    fun togglePlanTask(id: String) {
+        _planDone.update { if (id in it) it - id else it + id }
+        strategyStore.saveDone(_planDone.value)
+    }
+    /** BESS Lab quick screening inputs (kept while the app runs). */
+    val labInput = MutableStateFlow(com.ngerchev.energy.ui.LabInput())
+
     /** 0 = system, 1 = dark, 2 = light. */
     private val _theme = MutableStateFlow(prefs.getInt("theme", 1))
     val theme: StateFlow<Int> = _theme.asStateFlow()

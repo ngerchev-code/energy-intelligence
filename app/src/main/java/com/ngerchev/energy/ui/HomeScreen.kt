@@ -91,6 +91,14 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
             }
         }
         item {
+            Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
+                Text("Strategic Command Center →", color = EColors.OnSand, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                Spacer(Modifier.height(4.dp))
+                Text("90-дневен план, Investment Radar, форуми, BESS Lab и професионален профил.",
+                    color = EColors.OnSand, fontFamily = Body, fontSize = 13.sp)
+            }
+        }
+        item {
             Tile(color = EColors.Track, modifier = Modifier.clickable(role = Role.Button) { go(Screen.PVBESS) }) {
                 Text("PV + BESS инвестиция →", color = EColors.Text, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                 Spacer(Modifier.height(4.dp))

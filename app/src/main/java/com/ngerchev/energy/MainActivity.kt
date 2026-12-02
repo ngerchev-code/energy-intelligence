@@ -72,6 +72,12 @@ import com.ngerchev.energy.ui.EnergyTheme
 import com.ngerchev.energy.ui.GridScreen
 import com.ngerchev.energy.ui.Icons
 import com.ngerchev.energy.ui.MarketScreen
+import com.ngerchev.energy.ui.BessLabScreen
+import com.ngerchev.energy.ui.CommandCenterScreen
+import com.ngerchev.energy.ui.ForumRadarScreen
+import com.ngerchev.energy.ui.InvestRadarScreen
+import com.ngerchev.energy.ui.Plan90Screen
+import com.ngerchev.energy.ui.ProfileScreen
 
 class MainActivity : ComponentActivity() {
 
@@ -128,6 +134,8 @@ private fun App(vm: MainViewModel) {
                     screen == Screen.MORE -> MoreScreen(pad, go)
                     screen == Screen.SETTINGS -> SettingsScreen(data, vm.theme.collectAsStateWithLifecycle().value, vm::setTheme, pad)
                     screen == Screen.KNOWLEDGE -> KnowledgeScreen(vm.knowledge, pad)
+                    screen == Screen.PROFILE -> ProfileScreen(vm.profile.collectAsStateWithLifecycle().value, vm::setProfileField, pad)
+                    screen == Screen.PLAN90 -> Plan90Screen(vm.planDone.collectAsStateWithLifecycle().value, vm::togglePlanTask, pad)
                     screen == Screen.UPDATE -> UpdateScreen(vm.update.collectAsStateWithLifecycle().value,
                         vm.autoUpdate.collectAsStateWithLifecycle().value, vm::setAutoUpdate,
                         { vm.checkUpdate(manual = true) }, vm::downloadUpdate, pad)
@@ -145,6 +153,11 @@ private fun App(vm: MainViewModel) {
                         Screen.ANALYST -> AnalystScreen(data, pad)
                         Screen.REPORTS -> ReportsScreen(data, pad)
                         Screen.TUTORIAL -> TutorialScreen(data.lessons, pad)
+                        Screen.COMMAND -> CommandCenterScreen(data, vm.profile.collectAsStateWithLifecycle().value,
+                            vm.planDone.collectAsStateWithLifecycle().value, vm::togglePlanTask, pad, go)
+                        Screen.RADAR -> InvestRadarScreen(data, pad)
+                        Screen.FORUMS -> ForumRadarScreen(data, pad)
+                        Screen.LAB -> BessLabScreen(data, vm.labInput.collectAsStateWithLifecycle().value, { vm.labInput.value = it }, pad, go)
                         else -> MoreScreen(pad, go)
                     }
                     state.loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
