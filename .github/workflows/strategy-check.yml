@@ -1,0 +1,29 @@
+name: Strategy modules check
+
+# Manual check of the strategic modules on real data, without touching the public `data` branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pipeline tests
+        run: python -m unittest discover -s pipeline/tests -v
+      - name: Build radar, forums, lab from live sources
+        env:
+          OUT_DIR: out/strategy
+          PREV_BASE: https://raw.githubusercontent.com/${{ github.repository }}/data/feed
+        run: python pipeline/strategy.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strategy-output
+          path: out/strategy

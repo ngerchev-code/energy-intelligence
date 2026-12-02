@@ -35,6 +35,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tutorial  # noqa: E402
+import strategy  # noqa: E402
 
 UTC = dt.timezone.utc
 SOFIA = ZoneInfo("Europe/Sofia")
@@ -922,6 +923,12 @@ def main():
             json.dump(lessons, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:  # a lesson must never break the data feed
         log(f"lessons failed: {e}")
+
+    # Strategic modules (investment radar, forums, BESS lab) - must never break the data feed.
+    try:
+        log("strategy: " + json.dumps(strategy.build(OUT, NOW, items, sys.modules[__name__], load_prev), ensure_ascii=False))
+    except Exception as e:
+        log(f"strategy failed: {e}")
 
     feed["sources"] = list(STATUS.values())
     status = {"generated_at": iso(NOW), "entsoe_configured": bool(TOKEN), "ai_configured": bool(AI_KEY),
