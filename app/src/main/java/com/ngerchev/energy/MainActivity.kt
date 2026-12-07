@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -191,7 +192,8 @@ private fun Header(screen: Screen, live: Boolean, loading: Boolean, onRefresh: (
             if (screen != Screen.HOME) Text(screen.title, color = EColors.Muted, fontFamily = Body, fontSize = 12.sp)
         }
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(EColors.Tile)
+            Modifier.clip(RoundedCornerShape(6.dp)).background(EColors.Tile)
+                .border(1.dp, EColors.Line, RoundedCornerShape(6.dp))
                 .clickable(enabled = !loading, role = Role.Button, onClickLabel = "Обнови данните", onClick = onRefresh)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -199,12 +201,12 @@ private fun Header(screen: Screen, live: Boolean, loading: Boolean, onRefresh: (
             if (loading) {
                 CircularProgressIndicator(Modifier.size(12.dp), color = EColors.Lime, strokeWidth = 2.dp)
             } else {
-                Box(Modifier.size(9.dp).clip(CircleShape).background(if (live) EColors.Lime else EColors.Sand))
+                Box(Modifier.size(8.dp).background(if (live) EColors.Lime else EColors.Sand))
             }
             Spacer(Modifier.width(8.dp))
             Text(
-                when { loading -> "Зарежда"; live -> "На живо"; else -> "Офлайн" },
-                color = EColors.Text, fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
+                when { loading -> "ЗАРЕЖДА"; live -> "НА ЖИВО"; else -> "ОФЛАЙН" },
+                color = EColors.Text, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.6.sp,
             )
             Spacer(Modifier.width(6.dp))
             Box(Modifier.size(18.dp)) { Icons.Refresh() }
@@ -212,25 +214,21 @@ private fun Header(screen: Screen, live: Boolean, loading: Boolean, onRefresh: (
     }
 }
 
-/** Floating light pill with the four sections — the signature of this app. */
+/** Flat bottom bar with a hairline and a lime marker on the active section (terminal style). */
 @Composable
 private fun Dock(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
-    Row(
-        modifier.windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 14.dp)
-            .clip(RoundedCornerShape(50)).background(EColors.Text).padding(5.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        dockTabs.forEachIndexed { i, t ->
-            val sel = i == selected
-            Text(
-                t.short,
-                color = if (sel) EColors.Text else EColors.Bg,
-                fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-                modifier = Modifier.clip(RoundedCornerShape(50))
-                    .background(if (sel) EColors.Bg else EColors.Text)
-                    .clickable(role = Role.Tab) { onSelect(i) }
-                    .padding(horizontal = if (sel) 14.dp else 10.dp, vertical = 13.dp),
-            )
+    Column(modifier.fillMaxWidth().background(EColors.Bg)) {
+        Box(Modifier.fillMaxWidth().height(1.dp).background(EColors.Line))
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)) {
+            dockTabs.forEachIndexed { i, t ->
+                val sel = i == selected
+                Column(Modifier.weight(1f).clickable(role = Role.Tab) { onSelect(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.fillMaxWidth(0.6f).height(2.dp).background(if (sel) EColors.Lime else androidx.compose.ui.graphics.Color.Transparent))
+                    Text(t.short.uppercase(), color = if (sel) EColors.Text else EColors.Muted, fontFamily = Body,
+                        fontWeight = FontWeight.Bold, fontSize = 11.sp, letterSpacing = 0.6.sp, maxLines = 1,
+                        modifier = Modifier.padding(top = 14.dp, bottom = 16.dp))
+                }
+            }
         }
     }
 }

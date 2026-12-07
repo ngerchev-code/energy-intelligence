@@ -41,7 +41,7 @@ private val shortDay = DateTimeFormatter.ofPattern("d.MM")
 fun screenPadding(padding: PaddingValues) = PaddingValues(
     start = 16.dp, end = 16.dp,
     top = padding.calculateTopPadding() + 4.dp,
-    bottom = padding.calculateBottomPadding() + 96.dp, // room for the floating dock
+    bottom = padding.calculateBottomPadding() + 80.dp, // room for the bottom bar
 )
 
 @Composable

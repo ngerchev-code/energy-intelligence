@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -91,15 +92,16 @@ fun resLabel(r: String) = when (r) {
 fun Badge(text: String, color: Color) {
     Text(text, color = if (color.luminance() > 0.45f) EColors.OnLime else Color(0xFFF4F6F2), fontSize = 10.sp,
         fontWeight = FontWeight.Bold, fontFamily = Body,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(color).padding(horizontal = 8.dp, vertical = 3.dp))
+        modifier = Modifier.clip(RoundedCornerShape(4.dp)).background(color).padding(horizontal = 6.dp, vertical = 2.dp))
 }
 
 @Composable
 fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
     Text(text, color = if (selected) EColors.OnLime else EColors.Text, fontSize = 13.sp, fontFamily = Body,
         fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(if (selected) EColors.Lime else EColors.Tile)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp, vertical = 9.dp))
+        modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(if (selected) EColors.Lime else EColors.Tile)
+            .border(1.dp, if (selected) EColors.Lime else EColors.Line, RoundedCornerShape(6.dp))
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp))
 }
 
 @OptIn(ExperimentalLayoutApi::class)

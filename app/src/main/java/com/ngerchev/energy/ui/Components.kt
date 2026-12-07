@@ -2,6 +2,7 @@ package com.ngerchev.energy.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,17 +52,19 @@ fun fmt1(v: Double): String = f1.format(v)
 fun fmt2(v: Double): String = f2.format(v)
 fun eur(v: Double) = f0.format(v) + " €"
 
-/** Big rounded tile — the basic building block of the dispatch-board look. */
+/** Panel with a hairline border — the basic building block of the terminal look. Radius is capped at 10 dp. */
 @Composable
 fun Tile(
     modifier: Modifier = Modifier,
     color: Color = EColors.Tile,
-    radius: Dp = 26.dp,
-    padding: Dp = 18.dp,
+    radius: Dp = 10.dp,
+    padding: Dp = 14.dp,
     content: @Composable () -> Unit,
 ) {
+    val shape = RoundedCornerShape(if (radius > 10.dp) 10.dp else radius)
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(radius)).background(color).padding(padding)
+        modifier.fillMaxWidth().clip(shape).background(color)
+            .border(1.dp, if (color == EColors.Tile) EColors.Line else Color.Transparent, shape).padding(padding)
     ) { content() }
 }
 
@@ -71,20 +74,27 @@ fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Tile(
 
 @Composable
 fun Label(text: String, color: Color = EColors.Muted, modifier: Modifier = Modifier) {
-    Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = Body, modifier = modifier)
+    Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = Body, modifier = modifier,
+        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
 }
 
 @Composable
 fun Num(text: String, size: TextUnit = 22.sp, color: Color = EColors.Text, weight: FontWeight = FontWeight.ExtraBold) {
-    Text(text, color = color, fontSize = size, fontWeight = weight, fontFamily = Display, letterSpacing = (-0.5).sp, maxLines = 1)
+    // Tabular figures so columns of numbers line up, as on a trading screen.
+    Text(text, color = color, fontSize = size, fontWeight = if (weight == FontWeight.ExtraBold) FontWeight.Bold else weight,
+        fontFamily = Body, letterSpacing = (-0.2).sp, maxLines = 1,
+        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
 }
 
 @Composable
 fun SectionTitle(text: String, sub: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.Bottom) {
-        Text(text, color = EColors.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = Body,
-            modifier = Modifier.weight(1f))
-        if (sub != null) Label(sub)
+    Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.width(3.dp).height(12.dp).background(EColors.Lime))
+        Spacer(Modifier.width(8.dp))
+        Text(text.uppercase(), color = EColors.Text, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = Body,
+            letterSpacing = 0.8.sp, modifier = Modifier.weight(1f))
+        if (sub != null) Text(sub, color = EColors.Muted, fontSize = 11.sp, fontFamily = Body,
+            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
     }
 }
 
@@ -92,9 +102,12 @@ fun SectionTitle(text: String, sub: String? = null) {
 @Composable
 fun RowScope.Stat(label: String, value: String, unit: String = "", color: Color = EColors.Text, bg: Color = EColors.Tile) {
     Column(
-        Modifier.weight(1f).clip(RoundedCornerShape(20.dp)).background(bg).padding(horizontal = 14.dp, vertical = 12.dp)
+        Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(bg)
+            .border(1.dp, if (bg == EColors.Tile) EColors.Line else Color.Transparent, RoundedCornerShape(8.dp))
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Label(label, if (bg == EColors.Tile) EColors.Muted else color.copy(alpha = 0.8f))
+        Text(label.uppercase(), color = if (bg == EColors.Tile) EColors.Muted else color.copy(alpha = 0.8f), fontSize = 10.sp,
+            fontWeight = FontWeight.Bold, fontFamily = Body, letterSpacing = 0.6.sp, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.Bottom) {
             Num(value, 17.sp, color, FontWeight.SemiBold)
@@ -106,7 +119,7 @@ fun RowScope.Stat(label: String, value: String, unit: String = "", color: Color 
 
 @Composable
 fun StatRow(content: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), content = content)
 }
 
 @Composable
@@ -130,7 +143,7 @@ fun RowScope.Pill(text: String, selected: Boolean, enabled: Boolean = true, onCl
         textAlign = TextAlign.Center,
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(50))
+            .clip(RoundedCornerShape(6.dp))
             .background(if (selected) EColors.Lime else Color.Transparent)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 12.dp),

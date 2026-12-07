@@ -20,12 +20,13 @@ object Palette {
     var light by mutableStateOf(false)
 }
 
-/** "Dispatch board" identity: deep green-graphite, lime signal, warm sand, Unbounded + Manrope. */
+/** Terminal identity (from 1.0.29): near-black graphite with hairlines, lime signal, sand accent, tabular figures. */
 object EColors {
     private val d get() = !Palette.light
-    val Bg get() = if (d) Color(0xFF0E1915) else Color(0xFFEFF2EC)
-    val Tile get() = if (d) Color(0xFF17261F) else Color(0xFFFFFFFF)
-    val Track get() = if (d) Color(0xFF24382E) else Color(0xFFDDE5DF)
+    val Bg get() = if (d) Color(0xFF0A0F0D) else Color(0xFFF2F4F1)
+    val Tile get() = if (d) Color(0xFF111915) else Color(0xFFFFFFFF)
+    val Track get() = if (d) Color(0xFF1A2520) else Color(0xFFE4EAE6)
+    val Line get() = if (d) Color(0xFF243530) else Color(0xFFD5DDD8)
     val BarIdle get() = if (d) Color(0xFF2E463A) else Color(0xFFC3D0C8)
     val Lime = Color(0xFFC6F432)
     val Sand get() = if (d) Color(0xFFF2E9DC) else Color(0xFFE9D9BF)
