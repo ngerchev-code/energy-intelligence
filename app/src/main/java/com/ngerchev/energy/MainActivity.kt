@@ -153,6 +153,7 @@ private fun App(vm: MainViewModel) {
                         Screen.ANALYST -> AnalystScreen(data, pad)
                         Screen.REPORTS -> ReportsScreen(data, pad)
                         Screen.TUTORIAL -> TutorialScreen(data.lessons, pad)
+                        Screen.MIX30 -> com.ngerchev.energy.ui.Mix30Screen(data.mix30, pad)
                         Screen.COMMAND -> CommandCenterScreen(data, vm.profile.collectAsStateWithLifecycle().value,
                             vm.planDone.collectAsStateWithLifecycle().value, vm::togglePlanTask, pad, go)
                         Screen.RADAR -> InvestRadarScreen(data, pad)

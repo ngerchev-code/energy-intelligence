@@ -38,6 +38,8 @@ data class MarketData(
     val pvYears: PvProfiles? = null,
     /** „Самоучител“: weekly lessons built on the server every Sunday from the real data. */
     val lessons: List<Lesson> = emptyList(),
+    /** Energy mix of the last 30 days with price and weather (feed/mix_30.json), or null until built. */
+    val mix30: com.ngerchev.energy.logic.Mix30? = null,
     /** Strategic modules (server): investment radar, forums, BESS lab market indicators. */
     val radar: com.ngerchev.energy.logic.Radar? = null,
     val forums: com.ngerchev.energy.logic.Forums? = null,

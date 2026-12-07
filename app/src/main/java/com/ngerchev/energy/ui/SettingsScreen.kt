@@ -48,6 +48,7 @@ enum class Screen(val title: String, val short: String) {
     VISION("Energy Vision", "Vision"),
     KNOWLEDGE("Знаете ли, че...?", "Знаете ли"),
     TUTORIAL("Самоучител", "Самоучител"),
+    MIX30("Микс · 30 дни", "Микс 30 дни"),
     ANALYST("AI анализатор", "AI"),
     REPORTS("Отчети", "Отчети"),
     UPDATE("Обновяване", "Обновяване"),

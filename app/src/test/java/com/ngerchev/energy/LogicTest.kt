@@ -157,4 +157,27 @@ class LogicTest {
         assertEquals(12, u.code); assertEquals("1.0.12", u.name); assertEquals(123L, u.size)
         assertEquals(null, com.ngerchev.energy.logic.Updater.parse("""{"tag_name":"v1.0.13","assets":[]}"""))
     }
+
+    @Test fun mix30Logic() {
+        val L = com.ngerchev.energy.logic.Mix30Logic
+        val days = (1..12).joinToString(",") { d ->
+            """{"date":"2026-11-${"%02d".format(d)}","gen":{"Nuclear":48000,"Solar":${d * 1000},"Hydro Pumped Storage":500},
+               "price":${200 - d * 10},"temp":${d}.0,"wind":10,"rad":${d * 10},"cloud":50,"precip":0}"""
+        }
+        val m = L.parse("""{"retrieved_at":"2026-12-07T10:00Z","generation":{"source":"ENTSO-E","resolution":"PT60M"},
+            "weather":{"source":"Open-Meteo","points":["София"]},"days":[$days]}""")
+        assertEquals(12, m.days.size)
+        assertEquals(com.ngerchev.energy.logic.MixGroup.PUMPED, com.ngerchev.energy.logic.MixGroup.of("Hydro Pumped Storage"))
+        assertEquals(com.ngerchev.energy.logic.MixGroup.HYDRO, com.ngerchev.energy.logic.MixGroup.of("Hydro Run-of-river and poundage"))
+        assertEquals(3000.0, L.groupMwh(m.days[2], com.ngerchev.energy.logic.MixGroup.SOLAR), 1e-9)
+        assertEquals(3000.0 / 51500.0, L.renewableShare(m.days[2]), 1e-9)
+        val solar = m.days.map { L.groupMwh(it, com.ngerchev.energy.logic.MixGroup.SOLAR) }
+        assertEquals(1.0, L.pearson(solar, m.days.map { it.rad })!!, 1e-9)        // perfectly together
+        assertEquals(-1.0, L.pearson(solar, m.days.map { it.price })!!, 1e-9)     // perfectly opposite
+        assertEquals(null, L.pearson(solar.take(5), m.days.map { it.rad }.take(5))) // too few days
+        val e = L.priceEffect(m)!!
+        assertEquals(4, e.n)
+        assertTrue(e.priceHigh < e.priceLow)
+        assertTrue(L.explain("x", "y", 0.05).startsWith("Няма ясна връзка"))
+    }
 }

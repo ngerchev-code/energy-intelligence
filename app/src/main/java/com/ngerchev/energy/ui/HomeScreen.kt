@@ -93,7 +93,7 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
         }
         data.generation?.let { gen ->
             val gi = gen.lastFilledIndex()
-            if (gi >= 0) item { MixTile(gen, gi, feed?.genMeta) { go(Screen.PRODUCTION) } }
+            if (gi >= 0) item { MixTile(gen, gi, feed?.genMeta, data.mix30 != null, { go(Screen.MIX30) }) { go(Screen.PRODUCTION) } }
         }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
@@ -198,7 +198,7 @@ private fun NewsLine(title: String, sub: String) {
 
 /** Energy mix at the latest measured interval (ENTSO-E actual generation per type). */
 @Composable
-private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.ngerchev.energy.data.Meta?, onOpen: () -> Unit) {
+private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.ngerchev.energy.data.Meta?, has30: Boolean, on30: () -> Unit, onOpen: () -> Unit) {
     val now = gen.series.mapNotNull { sr -> sr.values.getOrNull(i)?.let { sr to it } }.filter { it.second > 0.5 }
         .sortedByDescending { it.second }
     val total = now.sumOf { it.second }
@@ -229,5 +229,11 @@ private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.n
         Spacer(Modifier.height(6.dp))
         Fresh(measuredKind(gen.times[i]), meta, gen.times[i], "интервал $step" +
             if (meta?.resolution == "PT60M") " – ENTSO-E публикува производството на България на час" else "")
+        Spacer(Modifier.height(10.dp))
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EColors.Lime)
+            .clickable(role = Role.Button, onClick = on30).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+            Text(if (has30) "Статистика за 30 дни · цена и време →" else "Статистика за 30 дни (очаква данни) →",
+                color = EColors.OnLime, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        }
     }
 }

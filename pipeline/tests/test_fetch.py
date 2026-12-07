@@ -2,6 +2,7 @@ import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import fetch
 import tutorial
+import mix30
 
 A44 = b"""<?xml version="1.0" encoding="UTF-8"?>
 <Publication_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-3:publicationdocument:7:3">
@@ -138,3 +139,27 @@ class TutorialTest(unittest.TestCase):
         self.assertTrue(any("около 02:00" in f for f in l["facts"]))
         # 1 MW / 2 MWh, buy 2 h at 80, sell 2 h at 110 with 88 %: 2*110*0.88 - 2*80 = 33.6
         self.assertTrue(l["exercise"]["answer"].startswith("≈ 34 €"))
+
+
+class Mix30Test(unittest.TestCase):
+    def test_daily_generation_and_days(self):
+        import datetime as dt
+        utc = dt.timezone.utc
+        pts = [(dt.datetime(2026, 12, 1, 22, 0, tzinfo=utc) + dt.timedelta(hours=h), 100.0) for h in range(48)]
+        s = [{"psr": "B14", "in": True, "resolution": "PT60M", "points": pts},
+             {"psr": "B10", "in": False, "resolution": "PT60M", "points": pts}]          # consumption side: ignored
+        g = mix30.daily_generation(s, {"B14": "Nuclear"})
+        self.assertEqual(g["2026-12-02"]["Nuclear"], 2400.0)                              # 24 h x 100 MW (Sofia day)
+        self.assertNotIn("B10", str(g))
+        q = [{"psr": "B16", "in": True, "resolution": "PT15M", "points": pts[:4]}]
+        self.assertEqual(mix30.daily_generation(q, {"B16": "Solar"})["2026-12-02"]["Solar"], 100.0)  # 4 x 0.25 h
+        days = mix30.complete_days(g, dt.datetime(2026, 12, 3, 10, 0, tzinfo=utc))
+        self.assertEqual(days, ["2026-12-02"])                                            # today (03.12) excluded
+
+    def test_weather_average(self):
+        h = {"time": [f"2026-12-01T{i:02d}:00" for i in range(24)], "temperature_2m": [2.0] * 24,
+             "wind_speed_100m": [10.0] * 24, "shortwave_radiation": [50.0] * 24, "cloud_cover": [80] * 24,
+             "precipitation": [0.1] * 24}
+        w = mix30.daily_weather([{"hourly": h}, {"hourly": dict(h, temperature_2m=[4.0] * 24)}], 2)
+        self.assertEqual(list(w), ["2026-12-01"])                                         # 22 h there, 2 h next day
+        self.assertEqual(w["2026-12-01"]["temp"], 3.0)
