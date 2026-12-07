@@ -206,24 +206,20 @@ private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.n
     val res = now.filter { isRenewable(it.first.id + " " + it.first.name) }.sumOf { it.second }
     val step = when (meta?.resolution) { "PT15M" -> "15 мин."; "PT30M" -> "30 мин."; "PT60M" -> "60 мин."; else -> meta?.resolution ?: "—" }
     Tile(modifier = Modifier.clickable(role = Role.Button, onClick = onOpen)) {
-        SectionTitle("Енергиен микс · ${fmtHm(gen.times[i])}", "ВЕИ ${fmt0(res / total * 100)} %")
-        Row(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp))) {
-            now.forEach { (sr, v) ->
-                Spacer(Modifier.weight((v / total).toFloat().coerceAtLeast(0.001f)).height(16.dp)
-                    .background(sourceColor(sr.id + " " + sr.name)))
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        now.take(6).chunked(2).forEach { pair ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-                pair.forEach { (sr, v) ->
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        SectionTitle("Енергиен микс · ${fmtHm(gen.times[i])}", "${fmt0(total)} MW")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Donut(now.map { (sr, v) -> sourceColor(sr.id + " " + sr.name) to v }, "${fmt0(res / total * 100)} %", "ВЕИ", 132.dp, 20.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                now.take(7).forEach { (sr, v) ->
+                    Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Dot(sourceColor(sr.id + " " + sr.name), 8.dp)
                         Spacer(Modifier.width(6.dp))
-                        Label("${sourceLabel(sr.id, sr.name)} ${fmt0(v / total * 100)} % · ${fmt0(v)} MW")
+                        Text(sourceLabel(sr.id, sr.name), color = EColors.Text, fontFamily = Body, fontSize = 12.sp,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                        Text("${fmt0(v / total * 100)} %", color = EColors.Muted, fontFamily = Body, fontSize = 12.sp)
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))

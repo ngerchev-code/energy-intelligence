@@ -277,3 +277,26 @@ fun StackedChart(
         }
     }
 }
+
+/** Donut diagram of shares with the main figure in the centre. */
+@Composable
+fun Donut(parts: List<Pair<Color, Double>>, center: String, sub: String, size: Dp = 150.dp, stroke: Dp = 22.dp) {
+    val total = parts.sumOf { max(it.second, 0.0) }
+    Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(size)) {
+            val sw = stroke.toPx()
+            val arc = Size(this.size.width - sw, this.size.height - sw)
+            var start = -90f
+            if (total > 0) parts.forEach { (c, v) ->
+                val sweep = (max(v, 0.0) / total * 360.0).toFloat()
+                if (sweep > 0f) drawArc(c, start, (sweep - 1.2f).coerceAtLeast(0.6f), false, Offset(sw / 2, sw / 2), arc,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
+                start += sweep
+            }
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(center, color = EColors.Text, fontFamily = Display, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+            Text(sub, color = EColors.Muted, fontFamily = Body, fontSize = 11.sp)
+        }
+    }
+}

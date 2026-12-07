@@ -1,9 +1,12 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
 package com.ngerchev.energy.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -92,11 +95,10 @@ private fun Mix30Body(m: Mix30) {
         // 1) Share of each source over the 30 days
         Tile {
             SectionTitle("Кой колко е произвел", "${m.days.first().date.format(dm)}–${m.days.last().date.format(dm)}")
-            Row(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp))) {
-                groups.forEach { gr ->
-                    val v = m.days.sumOf { Mix30Logic.groupMwh(it, gr) }
-                    Spacer(Modifier.weight((v / allTotal).toFloat().coerceAtLeast(0.001f)).height(16.dp).background(groupColor(gr)))
-                }
+            val parts = groups.map { gr -> groupColor(gr) to m.days.sumOf { Mix30Logic.groupMwh(it, gr) } }
+            val resAll = m.days.sumOf { d -> d.gen.filterKeys { MixGroup.of(it).renewable }.values.sumOf { it.coerceAtLeast(0.0) } }
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Donut(parts, "${fmt0(resAll / allTotal * 100)} %", "ВЕИ за 30 дни", 190.dp, 28.dp)
             }
             Spacer(Modifier.height(8.dp))
             groups.forEach { gr ->
@@ -111,6 +113,17 @@ private fun Mix30Body(m: Mix30) {
                 }
             }
             Label("▲▼ = средно на ден през последните 7 спрямо първите 7 дни от периода")
+        }
+
+        // 1b) Daily mix as stacked columns
+        Tile {
+            SectionTitle("Микс по дни", "MWh/ден")
+            StackedChart(m.days.map { d -> groups.map { gr -> groupColor(gr) to Mix30Logic.groupMwh(d, gr) } },
+                m.days.map { it.date.format(dm) }, height = 170.dp, labelEvery = 7)
+            Spacer(Modifier.height(6.dp))
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                groups.forEach { gr -> Row(verticalAlignment = Alignment.CenterVertically) { Dot(groupColor(gr), 8.dp); Label(" ${gr.label}") } }
+            }
         }
 
         // 2) Interactive chart: source (bars) vs factor (line)
