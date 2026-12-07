@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -89,6 +90,10 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
                         eu.firstOrNull()?.let { "най-евтино: ${it.name}" } ?: "", bg = EColors.Lime, fg = EColors.OnLime) { go(Screen.EUROPE) }
                 }
             }
+        }
+        data.generation?.let { gen ->
+            val gi = gen.lastFilledIndex()
+            if (gi >= 0) item { MixTile(gen, gi, feed?.genMeta) { go(Screen.PRODUCTION) } }
         }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
@@ -187,5 +192,42 @@ private fun NewsLine(title: String, sub: String) {
         Text(title, color = EColors.Text, fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
             maxLines = 2, overflow = TextOverflow.Ellipsis)
         Text(sub, color = EColors.Muted, fontFamily = Body, fontSize = 11.sp)
+    }
+}
+
+
+/** Energy mix at the latest measured interval (ENTSO-E actual generation per type). */
+@Composable
+private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.ngerchev.energy.data.Meta?, onOpen: () -> Unit) {
+    val now = gen.series.mapNotNull { sr -> sr.values.getOrNull(i)?.let { sr to it } }.filter { it.second > 0.5 }
+        .sortedByDescending { it.second }
+    val total = now.sumOf { it.second }
+    if (total <= 0) return
+    val res = now.filter { isRenewable(it.first.id + " " + it.first.name) }.sumOf { it.second }
+    val step = when (meta?.resolution) { "PT15M" -> "15 мин."; "PT30M" -> "30 мин."; "PT60M" -> "60 мин."; else -> meta?.resolution ?: "—" }
+    Tile(modifier = Modifier.clickable(role = Role.Button, onClick = onOpen)) {
+        SectionTitle("Енергиен микс · ${fmtHm(gen.times[i])}", "ВЕИ ${fmt0(res / total * 100)} %")
+        Row(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp))) {
+            now.forEach { (sr, v) ->
+                Spacer(Modifier.weight((v / total).toFloat().coerceAtLeast(0.001f)).height(16.dp)
+                    .background(sourceColor(sr.id + " " + sr.name)))
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        now.take(6).chunked(2).forEach { pair ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+                pair.forEach { (sr, v) ->
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        Dot(sourceColor(sr.id + " " + sr.name), 8.dp)
+                        Spacer(Modifier.width(6.dp))
+                        Label("${sourceLabel(sr.id, sr.name)} ${fmt0(v / total * 100)} % · ${fmt0(v)} MW")
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        Fresh(measuredKind(gen.times[i]), meta, gen.times[i], "интервал $step" +
+            if (meta?.resolution == "PT60M") " – ENTSO-E публикува производството на България на час" else "")
     }
 }

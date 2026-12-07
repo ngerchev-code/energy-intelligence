@@ -141,7 +141,7 @@ private fun SourceTile(s: Series, v: Double, total: Double, modifier: Modifier) 
     }
 }
 
-private fun isRenewable(key: String): Boolean {
+internal fun isRenewable(key: String): Boolean {
     val k = key.lowercase()
     return listOf("solar", "wind", "hydro", "biomass", "geothermal", "renewable").any { it in k }
 }
