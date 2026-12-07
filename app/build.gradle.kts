@@ -30,6 +30,15 @@ android {
     }
 
     signingConfigs {
+        // The same key for every build, so each new version installs over the previous one (an Android rule:
+        // an update must carry the same signature). Without it, every CI runner made a new random debug key and
+        // the phone refused updates. Used until a private release key is added to the GitHub Secrets.
+        getByName("debug") {
+            storeFile = rootProject.file("app/stable-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (hasKeystore) {
             create("release") {
                 storeFile = rootProject.file(keystoreProps.getProperty("storeFile"))
