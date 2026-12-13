@@ -202,7 +202,8 @@ def parse_entsoe(body: bytes) -> list[dict]:
         raise RuntimeError(_reason(body))
     out = []
     for ts in [e for e in root if local(e) == "TimeSeries"]:
-        info = {"psr": None, "in": None, "out": None, "curve": "A01", "unit_id": None, "unit_name": None}
+        info = {"psr": None, "in": None, "out": None, "curve": "A01", "unit_id": None, "unit_name": None,
+                "plant_id": None, "plant_name": None}
         for c in ts:
             n = local(c)
             if n == "MktPSRType":
@@ -219,6 +220,10 @@ def parse_entsoe(body: bytes) -> list[dict]:
                 info["out"] = c.text
             elif n == "curveType":
                 info["curve"] = c.text
+            elif n == "registeredResource.mRID":   # production unit (plant) in A73/A71
+                info["plant_id"] = (c.text or "").strip() or None
+            elif n == "registeredResource.name":
+                info["plant_name"] = (c.text or "").strip() or None
         points = []
         resolution = None
         for period in [e for e in ts if local(e) == "Period"]:
@@ -371,12 +376,17 @@ def generation_bg() -> dict | None:
     return out
 
 
-def build_units(actual: list[dict], installed: list[dict]) -> list[dict]:
-    """Per-unit output (A73) joined with the unit's installed capacity (A71), largest first."""
+def build_units(actual: list[dict], installed: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Per-unit output (A73) and per-plant view: units grouped by production unit, joined with the
+    plant's installed capacity (A71 is published per production unit). Largest first."""
     cap: dict[str, float] = {}
+    cap_name: dict[str, str] = {}
     for x in installed:
-        if x["unit_id"] and x["points"]:
-            cap[x["unit_id"]] = x["points"][-1][1]
+        key = x.get("plant_id") or x.get("unit_id")
+        if key and x["points"]:
+            cap[key] = x["points"][-1][1]
+            if x.get("plant_name"):
+                cap_name[key] = x["plant_name"]
     units: dict[str, dict] = {}
     for x in actual:
         uid = x["unit_id"] or x["unit_name"]
@@ -384,15 +394,46 @@ def build_units(actual: list[dict], installed: list[dict]) -> list[dict]:
             continue
         u = units.setdefault(uid, {"id": uid, "name": x["unit_name"] or uid, "psr": x["psr"],
                                    "type": PSR.get(x["psr"], x["psr"] or "Other"),
-                                   "installed": cap.get(uid), "pts": {}})
+                                   "plant": x.get("plant_id"), "installed": cap.get(uid), "pts": {}})
         u["pts"].update(dict(x["points"]))
     out = []
+    plants: dict[str, dict] = {}
     for u in units.values():
         p = u.pop("pts")
         u["points"] = pts(p.items())
         out.append(u)
-    out.sort(key=lambda u: -(u["points"][-1][1] if u["points"] else 0))
-    return out
+        key = u["plant"] or u["id"]
+        pl = plants.setdefault(key, {"id": key, "name": cap_name.get(key),
+                                     "type": u["type"], "installed": cap.get(key), "units": [], "sum": {}})
+        pl["units"].append(u["id"])
+        for t, v in p.items():
+            pl["sum"][t] = pl["sum"].get(t, 0.0) + max(v, 0.0)
+    plant_list = []
+    for pl in plants.values():
+        sm = pl.pop("sum")
+        names = [units[i]["name"] for i in pl["units"]]
+        if not pl["name"]:
+            pl["name"] = _common_name(names)
+        pl["points"] = pts(sm.items())
+        plant_list.append(pl)
+    last = lambda d: d["points"][-1][1] if d["points"] else 0
+    out.sort(key=lambda u: -last(u))
+    plant_list.sort(key=lambda p: -last(p))
+    return out, plant_list
+
+
+def _common_name(names: list[str]) -> str:
+    """'TPP_MI2_G1', 'TPP_MI2_G2' -> 'TPP MI2'; a single unit keeps its name without the generator suffix."""
+    parts = [re.split(r"[ _]+", n) for n in names]
+    common = []
+    for col in zip(*parts):
+        if all(c == col[0] for c in col):
+            common.append(col[0])
+        else:
+            break
+    if len(names) == 1 and len(parts[0]) > 1 and re.fullmatch(r"G\w*\d+", parts[0][-1]):
+        common = parts[0][:-1]
+    return " ".join(common) or names[0]
 
 
 def units_bg(prev: dict | None) -> dict | None:
@@ -406,7 +447,7 @@ def units_bg(prev: dict | None) -> dict | None:
     if not actual:
         return None
     # Installed capacity per unit changes rarely: once a day, otherwise carried over from the last feed.
-    old_cap = {u["id"]: u.get("installed") for u in (prev or {}).get("units", []) if u.get("installed") is not None}
+    old_cap = {u["id"]: u["mw"] for u in (prev or {}).get("installed_units", []) if u.get("id") and u.get("mw") is not None}
     installed: list[dict] = []
     if not old_cap or (prev or {}).get("installed_at", "")[:10] != iso(NOW)[:10]:
         y0 = dt.datetime(NOW.year, 1, 1, tzinfo=SOFIA).astimezone(UTC)
@@ -415,14 +456,15 @@ def units_bg(prev: dict | None) -> dict | None:
                             "periodStart": _ts(y0), "periodEnd": _ts(y1)}, "installed capacity per unit BG")
     installed_at = iso(NOW) if installed else (prev or {}).get("installed_at")
     if not installed:
-        installed = [{"unit_id": k, "points": [(NOW, v)]} for k, v in old_cap.items()]
-    units = build_units(actual, installed)
+        old_names = {u["id"]: u.get("name") for u in (prev or {}).get("installed_units", []) if u.get("id")}
+        installed = [{"plant_id": k, "plant_name": old_names.get(k), "points": [(NOW, v)]} for k, v in old_cap.items()]
+    units, plants = build_units(actual, installed)
     if not units:
         return None
-    cap_list = [{"id": x.get("unit_id"), "name": x.get("unit_name"), "psr": x.get("psr"),
-                 "mw": x["points"][-1][1] if x.get("points") else None} for x in installed]
+    cap_list = [{"id": x.get("plant_id") or x.get("unit_id"), "name": x.get("plant_name") or x.get("unit_name"),
+                 "psr": x.get("psr"), "mw": x["points"][-1][1] if x.get("points") else None} for x in installed]
     return block("ENTSO-E", "https://transparency.entsoe.eu", "actual", "MW", actual[0]["resolution"], "BG",
-                 units=units, installed_at=installed_at, installed_units=cap_list,
+                 units=units, plants=plants, installed_at=installed_at, installed_units=cap_list,
                  note="ENTSO-E 16.1.D: публикуват се само блоковете с инсталирана мощност ≥ 100 MW; "
                       "по-малките централи (ВЕИ, малки ВЕЦ, когенерации) се виждат само в общия микс по тип.")
 
