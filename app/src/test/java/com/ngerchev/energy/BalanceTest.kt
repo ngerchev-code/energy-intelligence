@@ -1,5 +1,6 @@
 package com.ngerchev.energy
 
+import com.ngerchev.energy.data.GenPlant
 import com.ngerchev.energy.data.GenUnit
 import com.ngerchev.energy.data.Series
 import com.ngerchev.energy.data.SeriesSet
@@ -50,5 +51,15 @@ class BalanceTest {
         assertEquals(50.0, now[0].free!!, 1e-9)
         assertNull(now[1].free)
         assertEquals(150.0, now[1].mw, 1e-9)
+    }
+
+    @Test
+    fun plantFreeCapacityFromInstalled() {
+        val a = GenUnit("a", "NPP G9", "Nuclear", null, listOf(TimePoint(t1, 1000.0)))
+        val b = GenUnit("b", "NPP G10", "Nuclear", null, listOf(TimePoint(t1, 990.0)))
+        val p = GenPlant("p", "АЕЦ", "Nuclear", 2080.0, listOf("a", "b"), listOf(TimePoint(t1, 1990.0)))
+        val now = Balances.plantsAt(listOf(p), listOf(a, b), t1)
+        assertEquals(90.0, now[0].free!!, 1e-9)
+        assertEquals(listOf("NPP G9", "NPP G10"), now[0].units.map { it.unit.name })
     }
 }

@@ -42,6 +42,10 @@ data class WxPoint(
 /** One production unit (ENTSO-E 16.1.D, units >= 100 MW): output per hour and installed capacity (null if not published). */
 data class GenUnit(val id: String, val name: String, val type: String, val installed: Double?, val points: List<TimePoint>)
 
+/** A power plant (ENTSO-E production unit): summed output of its units and its installed capacity (A71). */
+data class GenPlant(val id: String, val name: String, val type: String, val installed: Double?,
+                    val unitIds: List<String>, val points: List<TimePoint>)
+
 data class AiBrief(val facts: List<String>, val inference: List<String>, val uncertainty: String?,
                    val generatedAt: ZonedDateTime?, val model: String?)
 
@@ -64,6 +68,7 @@ data class Feed(
     val unitsMeta: Meta? = null,
     val units: List<GenUnit> = emptyList(),
     val unitsNote: String? = null,
+    val plants: List<GenPlant> = emptyList(),
     val europe: List<ZoneStat>,
     val weatherMeta: Meta?,
     val weather: List<WxPoint>,
@@ -187,6 +192,14 @@ object FeedParser {
                 }
             }.orEmpty(),
             unitsNote = units?.optString("note")?.takeIf { it.isNotBlank() },
+            plants = units?.optJSONArray("plants")?.let { a ->
+                (0 until a.length()).mapNotNull { i ->
+                    val u = a.optJSONObject(i) ?: return@mapNotNull null
+                    GenPlant(u.optString("id"), u.optString("name"), u.optString("type"),
+                        if (u.isNull("installed") || !u.has("installed")) null else u.optDouble("installed"),
+                        strings(u.optJSONArray("units")), points(u.optJSONArray("points")))
+                }
+            }.orEmpty(),
             europe = eu?.keys()?.asSequence()?.map { k ->
                 val z = eu.getJSONObject(k)
                 ZoneStat(k, z.optString("name"), z.optString("source"), z.optString("resolution").takeIf { it != "null" },

@@ -1,5 +1,6 @@
 package com.ngerchev.energy.logic
 
+import com.ngerchev.energy.data.GenPlant
 import com.ngerchev.energy.data.GenUnit
 import com.ngerchev.energy.data.SeriesSet
 import com.ngerchev.energy.data.TimePoint
@@ -51,6 +52,20 @@ object Balances {
     data class UnitNow(val unit: GenUnit, val time: ZonedDateTime, val mw: Double) {
         val free get() = unit.installed?.let { (it - mw).coerceAtLeast(0.0) }
         val load get() = unit.installed?.takeIf { it > 0 }?.let { (mw / it).coerceIn(0.0, 1.0) }
+    }
+
+    /** A plant's output at [t] with its units' output, and the free part of its installed capacity. */
+    data class PlantNow(val plant: GenPlant, val time: ZonedDateTime, val mw: Double, val units: List<UnitNow>) {
+        val free get() = plant.installed?.let { (it - mw).coerceAtLeast(0.0) }
+        val load get() = plant.installed?.takeIf { it > 0 }?.let { (mw / it).coerceIn(0.0, 1.0) }
+    }
+
+    fun plantsAt(plants: List<GenPlant>, units: List<GenUnit>, t: ZonedDateTime?): List<PlantNow> {
+        val u = unitsAt(units, t).associateBy { it.unit.id }
+        return plants.mapNotNull { p ->
+            val pt = if (t != null) p.points.lastOrNull { !it.time.isAfter(t) } else p.points.lastOrNull()
+            pt?.let { PlantNow(p, it.time, it.value.coerceAtLeast(0.0), p.unitIds.mapNotNull { id -> u[id] }.sortedByDescending { x -> x.mw }) }
+        }.sortedByDescending { it.mw }
     }
 
     fun unitsAt(units: List<GenUnit>, t: ZonedDateTime?): List<UnitNow> = units.mapNotNull { u ->

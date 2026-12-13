@@ -103,7 +103,7 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
         }
         val balance = Balances.latest(data.generation, feed?.loadActual.orEmpty(), data.flows)
         if (balance != null) item { BalanceTile(balance, feed?.flowsMeta) { go(Screen.TRADE) } }
-        if (feed != null && feed.entsoeActive) item { UnitsTile(feed, balance?.time) }
+        if (feed != null && feed.entsoeActive) item { UnitsTile(feed) }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
                 Text("Strategic Command Center →", color = EColors.OnSand, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -303,52 +303,56 @@ private fun BalanceTile(b: Balance, flowsMeta: com.ngerchev.energy.data.Meta?, o
     }
 }
 
-/** Output of each large unit (ENTSO-E 16.1.D) and how much of its installed capacity is free. */
+/** Output of each power plant (ENTSO-E 16.1.D, units summed per plant) and the free part of its installed capacity. */
 @Composable
-private fun UnitsTile(feed: com.ngerchev.energy.data.Feed, at: java.time.ZonedDateTime?) {
+private fun UnitsTile(feed: com.ngerchev.energy.data.Feed) {
     var all by remember { mutableStateOf(false) }
-    val now = Balances.unitsAt(feed.units, at).ifEmpty { Balances.unitsAt(feed.units, null) }
+    val plants = Balances.plantsAt(feed.plants, feed.units, null)
     Tile {
-        val t = now.maxOfOrNull { it.time }
-        SectionTitle("По централи${t?.let { " · " + fmtHm(it) } ?: ""}", if (now.isNotEmpty()) "${fmt0(now.sumOf { it.mw })} MW" else null)
-        if (now.isEmpty()) {
-            BodyText("Очаква данни: ENTSO-E още не е публикувал производството по блокове.", EColors.Muted, 13)
+        val t = plants.maxOfOrNull { it.time } ?: feed.units.mapNotNull { it.points.lastOrNull()?.time }.maxOrNull()
+        SectionTitle("По централи${t?.let { " · " + fmtHm(it) } ?: ""}", if (plants.isNotEmpty()) "${fmt0(plants.sumOf { it.mw })} MW" else null)
+        if (plants.isEmpty()) {
+            BodyText("Очаква данни: ENTSO-E още не е публикувал производството по централи.", EColors.Muted, 13)
             return@Tile
         }
         Row {
-            Label("Блок", modifier = Modifier.weight(1f))
+            Label("Централа", modifier = Modifier.weight(1f))
             Label("произвежда", modifier = Modifier.width(76.dp))
             Label("свободни", modifier = Modifier.width(64.dp))
         }
-        (if (all) now else now.take(8)).forEach { u ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        (if (all) plants else plants.take(6)).forEach { p ->
+            val c = sourceColor(p.plant.type)
+            Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Dot(sourceColor(u.unit.type), 8.dp)
+                    Dot(c, 8.dp)
                     Spacer(Modifier.width(6.dp))
-                    Text(u.unit.name, color = EColors.Text, fontFamily = Body, fontSize = 12.sp, maxLines = 1,
-                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    Text("${fmt0(u.mw)} MW", color = EColors.Text, fontFamily = Body, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    Text(p.plant.name, color = EColors.Text, fontFamily = Body, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("${fmt0(p.mw)} MW", color = EColors.Text, fontFamily = Body, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.width(76.dp), style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
-                    Text(u.free?.let { "${fmt0(it)} MW" } ?: "—", color = EColors.Muted, fontFamily = Body, fontSize = 12.sp,
+                    Text(p.free?.let { "${fmt0(it)} MW" } ?: "—", color = EColors.Muted, fontFamily = Body, fontSize = 12.sp,
                         modifier = Modifier.width(64.dp), style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
                 }
-                val load = u.load
+                val load = p.load
                 if (load != null) {
                     Spacer(Modifier.height(3.dp))
                     Row(Modifier.padding(start = 14.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(EColors.Track)) {
-                        if (load > 0) Box(Modifier.weight(load.toFloat()).height(4.dp).background(sourceColor(u.unit.type)))
+                        if (load > 0) Box(Modifier.weight(load.toFloat()).height(4.dp).background(c))
                         if (load < 1) Box(Modifier.weight((1 - load).toFloat()).height(4.dp))
                     }
-                    Text("${sourceLabel(u.unit.type, u.unit.type)} · ${fmt0(load * 100)} % от ${fmt0(u.unit.installed!!)} MW",
-                        color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp))
-                } else Text("${sourceLabel(u.unit.type, u.unit.type)} · инсталирана мощност не е обявена",
-                    color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp))
+                }
+                Text(sourceLabel(p.plant.type, p.plant.type) +
+                    (p.plant.installed?.let { " · ${fmt0((load ?: 0.0) * 100)} % от ${fmt0(it)} MW инсталирани" } ?: " · инсталирана мощност не е обявена"),
+                    color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp, top = 2.dp))
+                if (p.units.size > 1) Text(p.units.joinToString(" · ") { "${it.unit.name.substringAfterLast('_').substringAfterLast(' ')} ${fmt0(it.mw)}" },
+                    color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp),
+                    style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
             }
         }
-        if (now.size > 8) Text(if (all) "Скрий" else "Всички ${now.size} блока →", color = EColors.Lime, fontFamily = Body,
+        if (plants.size > 6) Text(if (all) "Скрий" else "Всички ${plants.size} централи →", color = EColors.Lime, fontFamily = Body,
             fontWeight = FontWeight.Bold, fontSize = 13.sp,
             modifier = Modifier.clickable(role = Role.Button) { all = !all }.padding(vertical = 8.dp))
         feed.unitsNote?.let { Label(it, EColors.Muted) }
-        Fresh(measuredKind(t), feed.unitsMeta, t, "производство по блок A73 · мощност A71")
+        Fresh(measuredKind(t), feed.unitsMeta, t, "производство по блок A73 · мощност по централа A71")
     }
 }
