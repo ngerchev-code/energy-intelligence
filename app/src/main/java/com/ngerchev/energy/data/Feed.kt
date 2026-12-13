@@ -39,6 +39,9 @@ data class WxPoint(
     val members: Int,
 )
 
+/** One production unit (ENTSO-E 16.1.D, units >= 100 MW): output per hour and installed capacity (null if not published). */
+data class GenUnit(val id: String, val name: String, val type: String, val installed: Double?, val points: List<TimePoint>)
+
 data class AiBrief(val facts: List<String>, val inference: List<String>, val uncertainty: String?,
                    val generatedAt: ZonedDateTime?, val model: String?)
 
@@ -58,6 +61,9 @@ data class Feed(
     val resForecast: SeriesSet?,
     val flowsMeta: Meta?,
     val flows: SeriesSet?,
+    val unitsMeta: Meta? = null,
+    val units: List<GenUnit> = emptyList(),
+    val unitsNote: String? = null,
     val europe: List<ZoneStat>,
     val weatherMeta: Meta?,
     val weather: List<WxPoint>,
@@ -142,6 +148,7 @@ object FeedParser {
         val load = bg.optJSONObject("load")
         val res = bg.optJSONObject("res_forecast")
         val flows = bg.optJSONObject("flows")
+        val units = bg.optJSONObject("units")
         val eu = o.optJSONObject("europe")?.optJSONObject("zones")
         val wx = o.optJSONObject("weather")
         val ai = o.optJSONObject("ai_brief")
@@ -170,6 +177,16 @@ object FeedParser {
             resForecast = seriesSet(res?.optJSONObject("series")),
             flowsMeta = meta(flows),
             flows = seriesSet(flows?.optJSONObject("neighbours")),
+            unitsMeta = meta(units),
+            units = units?.optJSONArray("units")?.let { a ->
+                (0 until a.length()).mapNotNull { i ->
+                    val u = a.optJSONObject(i) ?: return@mapNotNull null
+                    GenUnit(u.optString("id"), u.optString("name"), u.optString("type"),
+                        if (u.isNull("installed") || !u.has("installed")) null else u.optDouble("installed"),
+                        points(u.optJSONArray("points")))
+                }
+            }.orEmpty(),
+            unitsNote = units?.optString("note")?.takeIf { it.isNotBlank() },
             europe = eu?.keys()?.asSequence()?.map { k ->
                 val z = eu.getJSONObject(k)
                 ZoneStat(k, z.optString("name"), z.optString("source"), z.optString("resolution").takeIf { it != "null" },

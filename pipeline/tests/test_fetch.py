@@ -23,6 +23,36 @@ A75 = b"""<GL_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-6:generationlo
    <Point><position>2</position><quantity>2038</quantity></Point>
   </Period></TimeSeries></GL_MarketDocument>"""
 
+A73 = b"""<GL_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0">
+ <TimeSeries><inBiddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</inBiddingZone_Domain.mRID>
+  <curveType>A01</curveType><MktPSRType><psrType>B14</psrType>
+   <PowerSystemResources><mRID codingScheme="A01">32W-UNIT-5</mRID><name>KOZLODUY U5</name></PowerSystemResources>
+  </MktPSRType>
+  <Period><timeInterval><start>2026-11-17T00:00Z</start><end>2026-11-17T02:00Z</end></timeInterval>
+   <resolution>PT60M</resolution>
+   <Point><position>1</position><quantity>1000</quantity></Point>
+   <Point><position>2</position><quantity>990</quantity></Point>
+  </Period></TimeSeries>
+ <TimeSeries><inBiddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</inBiddingZone_Domain.mRID>
+  <curveType>A01</curveType><MktPSRType><psrType>B02</psrType>
+   <PowerSystemResources><mRID codingScheme="A01">32W-TPP-1</mRID><name>TPP BLOCK 1</name></PowerSystemResources>
+  </MktPSRType>
+  <Period><timeInterval><start>2026-11-17T00:00Z</start><end>2026-11-17T02:00Z</end></timeInterval>
+   <resolution>PT60M</resolution>
+   <Point><position>1</position><quantity>150</quantity></Point>
+   <Point><position>2</position><quantity>140</quantity></Point>
+  </Period></TimeSeries></GL_MarketDocument>"""
+
+A71 = b"""<GL_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-6:generationloaddocument:3:0">
+ <TimeSeries><inBiddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</inBiddingZone_Domain.mRID>
+  <curveType>A01</curveType><MktPSRType><psrType>B14</psrType>
+   <PowerSystemResources><mRID codingScheme="A01">32W-UNIT-5</mRID><name>KOZLODUY U5</name></PowerSystemResources>
+  </MktPSRType>
+  <Period><timeInterval><start>2025-12-31T22:00Z</start><end>2026-12-31T22:00Z</end></timeInterval>
+   <resolution>P1Y</resolution>
+   <Point><position>1</position><quantity>1040</quantity></Point>
+  </Period></TimeSeries></GL_MarketDocument>"""
+
 ACK = b"""<Acknowledgement_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-1:acknowledgementdocument:7:0">
  <Reason><code>999</code><text>No matching data found for Data item</text></Reason></Acknowledgement_MarketDocument>"""
 
@@ -41,6 +71,18 @@ class T(unittest.TestCase):
         self.assertEqual(s[0]["in"], "10YCA-BULGARIA-R")
         self.assertEqual(fetch.PSR[s[0]["psr"]], "Nuclear")
         self.assertEqual(s[0]["points"][1][0].hour, 1)
+
+    def test_units_per_unit_with_installed(self):
+        actual, installed = fetch.parse_entsoe(A73), fetch.parse_entsoe(A71)
+        self.assertEqual(actual[0]["unit_id"], "32W-UNIT-5")
+        self.assertEqual(actual[0]["unit_name"], "KOZLODUY U5")
+        self.assertEqual(len(installed[0]["points"]), 1)
+        u = fetch.build_units(actual, installed)
+        self.assertEqual([x["name"] for x in u], ["KOZLODUY U5", "TPP BLOCK 1"])  # largest first
+        self.assertEqual(u[0]["installed"], 1040.0)
+        self.assertIsNone(u[1]["installed"])                                    # missing = null, never invented
+        self.assertEqual(u[0]["type"], "Nuclear")
+        self.assertEqual(u[0]["points"][-1][1], 990.0)
 
     def test_ack_is_no_data(self):
         with self.assertRaises(RuntimeError) as c:

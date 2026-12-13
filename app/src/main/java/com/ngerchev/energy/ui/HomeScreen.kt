@@ -17,6 +17,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ngerchev.energy.data.EnergyParser
 import com.ngerchev.energy.data.MarketData
+import com.ngerchev.energy.logic.Balance
+import com.ngerchev.energy.logic.Balances
 import com.ngerchev.energy.logic.Knowledge
 import com.ngerchev.energy.logic.Prices
 import java.time.ZonedDateTime
@@ -95,6 +101,9 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
             val gi = gen.lastFilledIndex()
             if (gi >= 0) item { MixTile(gen, gi, feed?.genMeta, data.mix30 != null, { go(Screen.MIX30) }) { go(Screen.PRODUCTION) } }
         }
+        val balance = Balances.latest(data.generation, feed?.loadActual.orEmpty(), data.flows)
+        if (balance != null) item { BalanceTile(balance, feed?.flowsMeta) { go(Screen.TRADE) } }
+        if (feed != null && feed.entsoeActive) item { UnitsTile(feed, balance?.time) }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
                 Text("Strategic Command Center →", color = EColors.OnSand, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -208,16 +217,20 @@ private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.n
     Tile(modifier = Modifier.clickable(role = Role.Button, onClick = onOpen)) {
         SectionTitle("Енергиен микс · ${fmtHm(gen.times[i])}", "${fmt0(total)} MW")
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Donut(now.map { (sr, v) -> sourceColor(sr.id + " " + sr.name) to v }, "${fmt0(res / total * 100)} %", "ВЕИ", 132.dp, 20.dp)
-            Spacer(Modifier.width(14.dp))
+            Donut(now.map { (sr, v) -> sourceColor(sr.id + " " + sr.name) to v }, "${fmt0(res / total * 100)} %", "ВЕИ", 112.dp, 18.dp)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                now.take(7).forEach { (sr, v) ->
+                now.forEach { (sr, v) ->
                     Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                         Dot(sourceColor(sr.id + " " + sr.name), 8.dp)
                         Spacer(Modifier.width(6.dp))
                         Text(sourceLabel(sr.id, sr.name), color = EColors.Text, fontFamily = Body, fontSize = 12.sp,
                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                        Text("${fmt0(v / total * 100)} %", color = EColors.Muted, fontFamily = Body, fontSize = 12.sp)
+                        Text("${fmt0(v)} MW", color = EColors.Text, fontFamily = Body, fontSize = 12.sp,
+                            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                        Text("${fmt0(v / total * 100)} %", color = EColors.Muted, fontFamily = Body, fontSize = 11.sp,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(34.dp),
+                            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
                     }
                 }
             }
@@ -231,5 +244,111 @@ private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.n
             Text(if (has30) "Статистика за 30 дни · цена и време →" else "Статистика за 30 дни (очаква данни) →",
                 color = EColors.OnLime, fontFamily = Body, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
+    }
+}
+
+
+/** Production → home consumption → export, for one and the same hour. */
+@Composable
+private fun BalanceTile(b: Balance, flowsMeta: com.ngerchev.energy.data.Meta?, onOpen: () -> Unit) {
+    Tile(modifier = Modifier.clickable(role = Role.Button, onClick = onOpen)) {
+        SectionTitle("Баланс · ${fmtHm(b.time)}", "същия час")
+        StatRow {
+            Stat("Производство", fmt0(b.production), "MW")
+            Stat("Потребление", fmt0(b.consumption), "MW")
+        }
+        Spacer(Modifier.height(8.dp))
+        StatRow {
+            if (b.surplus >= 0) Stat("Остава за износ", fmt0(b.surplus), "MW", EColors.OnLime, EColors.Lime)
+            else Stat("Дефицит (внос)", fmt0(-b.surplus), "MW", EColors.OnSand, EColors.Sand)
+            Stat("За страната", fmt0(b.domestic), "MW")
+        }
+        // Share of the production that stays at home vs. leaves (bar).
+        if (b.production > 0) {
+            val home = (b.domestic / b.production).toFloat().coerceIn(0f, 1f)
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(EColors.Track)) {
+                if (home > 0f) Box(Modifier.weight(home).height(8.dp).background(EColors.Sand))
+                if (home < 1f) Box(Modifier.weight(1f - home).height(8.dp).background(EColors.Lime))
+            }
+            Spacer(Modifier.height(4.dp))
+            Label("${fmt0(home * 100.0)} % от производството остава в България · ${fmt0((1 - home) * 100.0)} % излишък", EColors.Muted)
+        }
+        if (b.flows.isNotEmpty()) {
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Label("Физически потоци", EColors.Text, Modifier.weight(1f))
+                Label("износ ${fmt0(b.export)} · внос ${fmt0(b.import)} MW")
+            }
+            b.flows.sortedBy { it.second }.forEach { (n, v) ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Dot(if (v < 0) EColors.Lime else EColors.Sand, 8.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(countryLabel(n, n), color = EColors.Text, fontFamily = Body, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text(if (v < 0) "износ" else "внос", color = EColors.Muted, fontFamily = Body, fontSize = 11.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Text("${fmt0(abs(v))} MW", color = EColors.Text, fontFamily = Body, fontSize = 12.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(72.dp),
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                }
+            }
+            val gap = b.residual
+            if (abs(gap) >= 50) Label("Разлика ${fmt0(gap)} MW между производство + нетен внос и потреблението " +
+                "(загуби, ПАВЕЦ помпи, непубликувани малки централи).", EColors.Muted)
+        } else {
+            Spacer(Modifier.height(8.dp))
+            Label("Потоците за ${fmtHm(b.time)} още не са публикувани от ENTSO-E.", EColors.Muted)
+        }
+        Fresh(measuredKind(b.time), flowsMeta, b.time, "производство A75, товар A65, потоци A11")
+    }
+}
+
+/** Output of each large unit (ENTSO-E 16.1.D) and how much of its installed capacity is free. */
+@Composable
+private fun UnitsTile(feed: com.ngerchev.energy.data.Feed, at: java.time.ZonedDateTime?) {
+    var all by remember { mutableStateOf(false) }
+    val now = Balances.unitsAt(feed.units, at).ifEmpty { Balances.unitsAt(feed.units, null) }
+    Tile {
+        val t = now.maxOfOrNull { it.time }
+        SectionTitle("По централи${t?.let { " · " + fmtHm(it) } ?: ""}", if (now.isNotEmpty()) "${fmt0(now.sumOf { it.mw })} MW" else null)
+        if (now.isEmpty()) {
+            BodyText("Очаква данни: ENTSO-E още не е публикувал производството по блокове.", EColors.Muted, 13)
+            return@Tile
+        }
+        Row {
+            Label("Блок", modifier = Modifier.weight(1f))
+            Label("произвежда", modifier = Modifier.width(76.dp))
+            Label("свободни", modifier = Modifier.width(64.dp))
+        }
+        (if (all) now else now.take(8)).forEach { u ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Dot(sourceColor(u.unit.type), 8.dp)
+                    Spacer(Modifier.width(6.dp))
+                    Text(u.unit.name, color = EColors.Text, fontFamily = Body, fontSize = 12.sp, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text("${fmt0(u.mw)} MW", color = EColors.Text, fontFamily = Body, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.width(76.dp), style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                    Text(u.free?.let { "${fmt0(it)} MW" } ?: "—", color = EColors.Muted, fontFamily = Body, fontSize = 12.sp,
+                        modifier = Modifier.width(64.dp), style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                }
+                val load = u.load
+                if (load != null) {
+                    Spacer(Modifier.height(3.dp))
+                    Row(Modifier.padding(start = 14.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(EColors.Track)) {
+                        if (load > 0) Box(Modifier.weight(load.toFloat()).height(4.dp).background(sourceColor(u.unit.type)))
+                        if (load < 1) Box(Modifier.weight((1 - load).toFloat()).height(4.dp))
+                    }
+                    Text("${sourceLabel(u.unit.type, u.unit.type)} · ${fmt0(load * 100)} % от ${fmt0(u.unit.installed!!)} MW",
+                        color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp))
+                } else Text("${sourceLabel(u.unit.type, u.unit.type)} · инсталирана мощност не е обявена",
+                    color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp))
+            }
+        }
+        if (now.size > 8) Text(if (all) "Скрий" else "Всички ${now.size} блока →", color = EColors.Lime, fontFamily = Body,
+            fontWeight = FontWeight.Bold, fontSize = 13.sp,
+            modifier = Modifier.clickable(role = Role.Button) { all = !all }.padding(vertical = 8.dp))
+        feed.unitsNote?.let { Label(it, EColors.Muted) }
+        Fresh(measuredKind(t), feed.unitsMeta, t, "производство по блок A73 · мощност A71")
     }
 }

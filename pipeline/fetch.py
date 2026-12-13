@@ -183,7 +183,7 @@ def entsoe(params: dict, label: str) -> list[dict]:
         return []
 
 
-_RES = {"PT15M": 15, "PT30M": 30, "PT60M": 60, "P1D": 1440}
+_RES = {"PT15M": 15, "PT30M": 30, "PT60M": 60, "P1D": 1440, "P1Y": 525600}
 
 
 def parse_entsoe(body: bytes) -> list[dict]:
@@ -202,12 +202,17 @@ def parse_entsoe(body: bytes) -> list[dict]:
         raise RuntimeError(_reason(body))
     out = []
     for ts in [e for e in root if local(e) == "TimeSeries"]:
-        info = {"psr": None, "in": None, "out": None, "curve": "A01"}
+        info = {"psr": None, "in": None, "out": None, "curve": "A01", "unit_id": None, "unit_name": None}
         for c in ts:
             n = local(c)
             if n == "MktPSRType":
                 p = child(c, "psrType")
                 info["psr"] = p.text if p is not None else None
+                res = child(c, "PowerSystemResources")  # per-unit documents (A73, A71)
+                if res is not None:
+                    mid, nm = child(res, "mRID"), child(res, "name")
+                    info["unit_id"] = mid.text.strip() if mid is not None and mid.text else None
+                    info["unit_name"] = nm.text.strip() if nm is not None and nm.text else None
             elif n in ("in_Domain.mRID", "inBiddingZone_Domain.mRID"):
                 info["in"] = c.text
             elif n in ("out_Domain.mRID", "outBiddingZone_Domain.mRID"):
@@ -364,6 +369,60 @@ def generation_bg() -> dict | None:
     if load:
         out["load_actual"] = pts([(t, v) for t, v in zip(times, load) if v is not None])
     return out
+
+
+def build_units(actual: list[dict], installed: list[dict]) -> list[dict]:
+    """Per-unit output (A73) joined with the unit's installed capacity (A71), largest first."""
+    cap: dict[str, float] = {}
+    for x in installed:
+        if x["unit_id"] and x["points"]:
+            cap[x["unit_id"]] = x["points"][-1][1]
+    units: dict[str, dict] = {}
+    for x in actual:
+        uid = x["unit_id"] or x["unit_name"]
+        if not uid or not x["points"]:
+            continue
+        u = units.setdefault(uid, {"id": uid, "name": x["unit_name"] or uid, "psr": x["psr"],
+                                   "type": PSR.get(x["psr"], x["psr"] or "Other"),
+                                   "installed": cap.get(uid), "pts": {}})
+        u["pts"].update(dict(x["points"]))
+    out = []
+    for u in units.values():
+        p = u.pop("pts")
+        u["points"] = pts(p.items())
+        out.append(u)
+    out.sort(key=lambda u: -(u["points"][-1][1] if u["points"] else 0))
+    return out
+
+
+def units_bg(prev: dict | None) -> dict | None:
+    """Actual generation per production unit (ENTSO-E 16.1.D, A73; units >= 100 MW) + installed capacity (A71).
+    A73 allows at most one day per request: the last 24 hours are asked for."""
+    if not TOKEN:
+        return None
+    end = NOW.replace(minute=0)
+    actual = entsoe({"documentType": "A73", "processType": "A16", "in_Domain": ZONES["BG"][1],
+                     "periodStart": _ts(end - dt.timedelta(hours=24)), "periodEnd": _ts(end)}, "generation per unit BG")
+    if not actual:
+        return None
+    # Installed capacity per unit changes rarely: once a day, otherwise carried over from the last feed.
+    old_cap = {u["id"]: u.get("installed") for u in (prev or {}).get("units", []) if u.get("installed") is not None}
+    installed: list[dict] = []
+    if not old_cap or (prev or {}).get("installed_at", "")[:10] != iso(NOW)[:10]:
+        y0 = dt.datetime(NOW.year, 1, 1, tzinfo=SOFIA).astimezone(UTC)
+        y1 = dt.datetime(NOW.year + 1, 1, 1, tzinfo=SOFIA).astimezone(UTC)
+        installed = entsoe({"documentType": "A71", "processType": "A33", "in_Domain": ZONES["BG"][1],
+                            "periodStart": _ts(y0), "periodEnd": _ts(y1)}, "installed capacity per unit BG")
+    installed_at = iso(NOW) if installed else (prev or {}).get("installed_at")
+    if not installed:
+        installed = [{"unit_id": k, "points": [(NOW, v)]} for k, v in old_cap.items()]
+    units = build_units(actual, installed)
+    if not units:
+        return None
+    return block("ENTSO-E", "https://transparency.entsoe.eu", "actual", "MW", actual[0]["resolution"], "BG",
+                 units=units, installed_at=installed_at,
+                 note="ENTSO-E 16.1.D: публикуват се само блоковете с инсталирана мощност ≥ 100 MW; "
+                      "по-малките централи (ВЕИ, малки ВЕЦ, когенерации) се виждат само в общия микс по тип.")
 
 
 def load_bg() -> dict | None:
@@ -843,6 +902,11 @@ def main():
     bg["load"] = load_bg()
     bg["res_forecast"] = res_forecast_bg()
     bg["flows"] = flows_bg()
+    try:  # per-unit data must never break the feed
+        bg["units"] = units_bg((prev.get("bg") or {}).get("units"))
+    except Exception as e:
+        log(f"units failed: {e}")
+        bg["units"] = None
     # A source that failed this run keeps its last good data; its retrieved_at shows how old it is.
     for k, v in list(bg.items()):
         old = (prev.get("bg") or {}).get(k)
