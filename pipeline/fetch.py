@@ -419,8 +419,10 @@ def units_bg(prev: dict | None) -> dict | None:
     units = build_units(actual, installed)
     if not units:
         return None
+    cap_list = [{"id": x.get("unit_id"), "name": x.get("unit_name"), "psr": x.get("psr"),
+                 "mw": x["points"][-1][1] if x.get("points") else None} for x in installed]
     return block("ENTSO-E", "https://transparency.entsoe.eu", "actual", "MW", actual[0]["resolution"], "BG",
-                 units=units, installed_at=installed_at,
+                 units=units, installed_at=installed_at, installed_units=cap_list,
                  note="ENTSO-E 16.1.D: публикуват се само блоковете с инсталирана мощност ≥ 100 MW; "
                       "по-малките централи (ВЕИ, малки ВЕЦ, когенерации) се виждат само в общия микс по тип.")
 
