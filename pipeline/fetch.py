@@ -297,6 +297,15 @@ def pts(points) -> list:
     return [[iso(t), round(v, 3)] for t, v in sorted(points)]
 
 
+def value_at(points: list, when: dt.datetime, minutes: int) -> tuple[str, float] | None:
+    """The price interval that contains `when` (points are [iso, value], interval length `minutes`)."""
+    for t, v in reversed(points):
+        start = dt.datetime.fromisoformat(t.replace("Z", "+00:00"))
+        if start <= when < start + dt.timedelta(minutes=minutes):
+            return t, v
+    return None
+
+
 def day_bounds(days_back: int, days_fwd: int) -> tuple[dt.datetime, dt.datetime]:
     today = NOW.astimezone(SOFIA).replace(hour=0, minute=0)
     return (today - dt.timedelta(days=days_back)).astimezone(UTC), (today + dt.timedelta(days=days_fwd)).astimezone(UTC)
@@ -342,7 +351,8 @@ def prices(zone: str, days_back: int, days_fwd: int) -> dict | None:
 
 
 def generation_bg() -> dict | None:
-    start, end = day_bounds(0, 1)
+    # Yesterday + today: ENTSO-E publishes BG generation hours late, so right after midnight "today" is still empty.
+    start, end = day_bounds(1, 1)
     s = entsoe({"documentType": "A75", "processType": "A16", "in_Domain": ZONES["BG"][1],
                 "periodStart": _ts(start), "periodEnd": _ts(min(end, NOW))}, "generation BG")
     s = [x for x in s if x["in"] and x["points"]]
@@ -916,8 +926,13 @@ def main():
 
     # European comparison: today + tomorrow at native resolution, plus 30-day daily averages.
     eu = {}
+    now_prices = {}
     for z in ZONES:
         p = bg["prices"] if z == "BG" else prices(z, 30, 2)
+        if p and p.get("points"):
+            hit = value_at(p["points"], NOW, {"PT15M": 15, "PT30M": 30}.get(p.get("resolution"), 60))
+            if hit:
+                now_prices[z] = {"t": hit[0], "value": hit[1], "resolution": p.get("resolution")}
         if not p:
             old = ((prev.get("europe") or {}).get("zones") or {}).get(z)
             if old:
@@ -928,6 +943,8 @@ def main():
         eu[z] = {"name": ZONES[z][0], "source": p["source"], "resolution": p["resolution"],
                  "today": day_stats(p["points"], sofia_today), "tomorrow": day_stats(p["points"], tomorrow),
                  "daily": daily_avgs(p["points"]), "license": p.get("license")}
+    feed["price_now"] = {"at": iso(NOW), "zones": now_prices,
+                         "note": "Стойност на интервала ден напред, който съдържа текущия момент (ENTSO-E)."}
     feed["europe"] = {"retrieved_at": iso(NOW), "zones": eu,
                       "note": "Средни цени ден напред по зони; Турция не е в ENTSO-E (EPİAŞ), Албания – при наличие."}
     # Forecasts change hourly at most: reuse the last one for an hour (also spares Open-Meteo's rate limit).

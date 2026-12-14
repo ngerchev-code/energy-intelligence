@@ -68,6 +68,8 @@ data class Feed(
     val weatherMeta: Meta?,
     val weather: List<WxPoint>,
     val aiBrief: AiBrief?,
+    /** Day-ahead value of the interval containing "now" per zone (start time, €/MWh), from the server run. */
+    val priceNow: Map<String, Pair<ZonedDateTime?, Double>> = emptyMap(),
 ) {
     fun source(id: String) = sources.firstOrNull { it.id == id }
     val entsoeActive get() = source("entsoe")?.status in setOf("ok", "degraded")
@@ -212,6 +214,12 @@ object FeedParser {
                     it.optString("uncertainty").takeIf { u -> u.isNotBlank() }, time(it.optString("generated_at")),
                     it.optString("model").takeIf { m -> m.isNotBlank() })
             },
+            priceNow = o.optJSONObject("price_now")?.optJSONObject("zones")?.let { z ->
+                z.keys().asSequence().mapNotNull { k ->
+                    val e = z.optJSONObject(k) ?: return@mapNotNull null
+                    if (e.isNull("value")) null else k to (time(e.optString("t")) to e.getDouble("value"))
+                }.toMap()
+            }.orEmpty(),
         )
     }
 

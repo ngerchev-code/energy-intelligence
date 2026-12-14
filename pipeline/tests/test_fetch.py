@@ -205,3 +205,13 @@ class Mix30Test(unittest.TestCase):
         w = mix30.daily_weather([{"hourly": h}, {"hourly": dict(h, temperature_2m=[4.0] * 24)}], 2)
         self.assertEqual(list(w), ["2026-12-01"])                                         # 22 h there, 2 h next day
         self.assertEqual(w["2026-12-01"]["temp"], 3.0)
+
+
+class PriceNowTest(unittest.TestCase):
+    def test_value_at(self):
+        import datetime as dt
+        pts = [["2026-12-15T10:00Z", 100.0], ["2026-12-15T10:15Z", 110.0], ["2026-12-15T10:30Z", 120.0]]
+        at = dt.datetime(2026, 12, 15, 10, 20, tzinfo=dt.timezone.utc)
+        self.assertEqual(fetch.value_at(pts, at, 15), ("2026-12-15T10:15Z", 110.0))
+        self.assertIsNone(fetch.value_at(pts, dt.datetime(2026, 12, 15, 10, 50, tzinfo=dt.timezone.utc), 15))
+        self.assertEqual(fetch.value_at(pts[:1], dt.datetime(2026, 12, 15, 10, 50, tzinfo=dt.timezone.utc), 60)[1], 100.0)

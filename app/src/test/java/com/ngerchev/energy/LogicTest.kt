@@ -180,4 +180,18 @@ class LogicTest {
         assertTrue(e.priceHigh < e.priceLow)
         assertTrue(L.explain("x", "y", 0.05).startsWith("Няма ясна връзка"))
     }
+
+    @Test fun priceCheckPicksCurrentQuarter() {
+        val z = com.ngerchev.energy.data.EnergyParser.SOFIA
+        val day = java.time.LocalDate.of(2026, 12, 15).atStartOfDay(z)
+        val pts = (0 until 96).map { com.ngerchev.energy.data.PricePoint(day.plusMinutes(15L * it), 100.0 + it) }
+        val now = day.plusHours(10).plusMinutes(20)                    // 10:20 -> interval 10:15 (index 41)
+        val p = com.ngerchev.energy.logic.PriceCheck.now(pts, now, mapOf("Румъния" to 141.0, "Гърция" to 150.0))!!
+        assertEquals(141.0, p.value, 1e-9)
+        assertEquals(day.plusHours(10).plusMinutes(15), p.start)
+        assertEquals((140.0 + 141 + 142 + 143) / 4, p.hourAvg!!, 1e-9)
+        assertTrue(p.checks.first { it.label == "Пълнота на деня" }.ok == true)
+        assertTrue(p.checks.any { it.label.contains("Румъния") && it.result.contains("еднаква") })
+        assertTrue(p.checks.any { it.label.contains("Гърция") && it.result.contains("разлика") })
+    }
 }

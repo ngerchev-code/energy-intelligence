@@ -56,10 +56,21 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
                     "включат товар, прогнози за ВЕИ и физически потоци. Състояние: Настройки.")
         }
         item {
+            val names = feed?.europe?.associate { it.code to it.name }.orEmpty()
+            val pn = remember(data.prices30d, feed) {
+                val bgStart = data.prices30d.lastOrNull { !it.time.isAfter(now) }?.time
+                val nb = listOf("RO", "GR").associate { c ->
+                    (names[c] ?: c) to feed?.priceNow?.get(c)?.let { (t, v) ->
+                        // only the same interval start counts (the neighbour may be hourly)
+                        if (t != null && bgStart != null && !t.isAfter(bgStart)) v else null
+                    }
+                }
+                com.ngerchev.energy.logic.PriceCheck.now(data.prices30d, now, nb)
+            }
             Tile(radius = 30.dp, modifier = Modifier.clickable(role = Role.Button) { go(Screen.MARKET) }) {
-                Label("Цена в България · ${if (cur != null) hh(cur.hour) else "днес"}")
+                Label(pn?.let { "Цена сега · ${fmtHm(it.start)}–${fmtHm(it.end)} · ден напред" } ?: "Цена в България · днес")
                 if (stats != null) {
-                    val shown = cur?.eurMwh ?: stats.avg
+                    val shown = pn?.value ?: stats.avg
                     Box(Modifier.fillMaxWidth().height(118.dp), contentAlignment = Alignment.BottomCenter) {
                         Gauge(shown, stats.min.eurMwh, stats.max.eurMwh,
                             Modifier.fillMaxWidth(0.62f).height(110.dp).offset(y = (-4).dp), stroke = 14.dp)
@@ -69,7 +80,22 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
                         }
                     }
                 } else BodyText("Няма цени за днес.", EColors.Muted)
-                Fresh(Kind.DAY_AHEAD, feed?.pricesMeta, data.fetchedAt)
+                if (pn != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("ПРОВЕРКА НА ЦЕНАТА", color = EColors.Muted, fontFamily = Body, fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp)
+                    pn.checks.forEach { c ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(when (c.ok) { true -> "✓"; false -> "!"; null -> "·" },
+                                color = when (c.ok) { true -> EColors.Lime; false -> EColors.Coral; null -> EColors.Muted },
+                                fontFamily = Body, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, modifier = Modifier.width(18.dp))
+                            Text(c.label, color = EColors.Text, fontFamily = Body, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                            Text(c.result, color = EColors.Muted, fontFamily = Body, fontSize = 11.sp,
+                                style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                        }
+                    }
+                }
+                Fresh(Kind.DAY_AHEAD, feed?.pricesMeta, data.fetchedAt, "официален резултат на SDAC/IBEX през ENTSO-E")
             }
         }
         item {
@@ -238,8 +264,11 @@ private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.n
             }
         }
         Spacer(Modifier.height(6.dp))
+        val lagH = java.time.Duration.between(gen.times[i], ZonedDateTime.now(EnergyParser.SOFIA)).toMinutes() / 60.0
         Fresh(measuredKind(gen.times[i]), meta, gen.times[i], "интервал $step" +
-            if (meta?.resolution == "PT60M") " – ENTSO-E публикува производството на България на час" else "")
+            (if (lagH >= 2) " · последният публикуван час е отпреди ${fmt0(lagH)} ч." else ""))
+        if (lagH >= 2) Label("ENTSO-E публикува производството по видове за България с няколко часа закъснение; " +
+            "приложението показва последния измерен час, без да го представя като текущ.", EColors.Muted)
         Spacer(Modifier.height(10.dp))
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(EColors.Lime)
             .clickable(role = Role.Button, onClick = on30).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
