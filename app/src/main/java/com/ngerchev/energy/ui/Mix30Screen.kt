@@ -107,8 +107,8 @@ private fun Mix30Body(m: Mix30) {
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                     Dot(groupColor(gr), 8.dp); Spacer(Modifier.width(8.dp))
                     Text(gr.label, color = EColors.Text, fontFamily = Body, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Text("${fmt1(v / allTotal * 100)} % · ${fmt0(v / 1000)} GWh" +
-                        (ch?.let { " · ${if (it >= 0) "▲" else "▼"} ${fmt0(abs(it) * 100)} %" } ?: ""),
+                    Text("${fmt1(v / allTotal * 100)} %", color = EColors.Lime, fontFamily = Body, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(" · ${fmt0(v / 1000)} GWh" + (ch?.let { " · ${if (it >= 0) "▲" else "▼"} ${fmt0(abs(it) * 100)} %" } ?: ""),
                         color = EColors.Muted, fontFamily = Body, fontSize = 12.sp)
                 }
             }

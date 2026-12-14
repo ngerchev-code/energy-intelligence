@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -228,8 +229,9 @@ private fun MixTile(gen: com.ngerchev.energy.data.SeriesSet, i: Int, meta: com.n
                             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                         Text("${fmt0(v)} MW", color = EColors.Text, fontFamily = Body, fontSize = 12.sp,
                             style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
-                        Text("${fmt0(v / total * 100)} %", color = EColors.Muted, fontFamily = Body, fontSize = 11.sp,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(34.dp),
+                        Text("${fmt0(v / total * 100)} %", color = EColors.Lime, fontFamily = Body, fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.width(38.dp),
                             style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
                     }
                 }
@@ -339,8 +341,14 @@ private fun UnitsTile(feed: com.ngerchev.energy.data.Feed, at: java.time.ZonedDa
                         if (load > 0) Box(Modifier.weight(load.toFloat()).height(4.dp).background(sourceColor(u.unit.type)))
                         if (load < 1) Box(Modifier.weight((1 - load).toFloat()).height(4.dp))
                     }
-                    Text("${sourceLabel(u.unit.type, u.unit.type)} · ${fmt0(load * 100)} % от ${fmt0(u.unit.installed!!)} MW",
-                        color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp))
+                    Text(androidx.compose.ui.text.buildAnnotatedString {
+                        append("${sourceLabel(u.unit.type, u.unit.type)} · ")
+                        withStyle(androidx.compose.ui.text.SpanStyle(color = EColors.Lime, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)) {
+                            append("${fmt0(load * 100)} %")
+                        }
+                        append(" от ${fmt0(u.unit.installed!!)} MW")
+                    }, color = EColors.Muted, fontFamily = Body, fontSize = 11.sp, modifier = Modifier.padding(start = 14.dp),
+                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
                 } else Text("${sourceLabel(u.unit.type, u.unit.type)} · инсталирана мощност не е обявена",
                     color = EColors.Muted, fontFamily = Body, fontSize = 10.sp, modifier = Modifier.padding(start = 14.dp))
             }

@@ -137,7 +137,11 @@ private fun SourceTile(s: Series, v: Double, total: Double, modifier: Modifier) 
         }
         Spacer(Modifier.height(8.dp))
         Num(fmt0(v), 18.sp, weight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-        Label("MW · ${if (total > 0) fmt0(v / total * 100) else "0"} %")
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Label("MW · ")
+            Text("${if (total > 0) fmt0(v / total * 100) else "0"} %", color = EColors.Lime, fontFamily = Body,
+                fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold)
+        }
     }
 }
 
