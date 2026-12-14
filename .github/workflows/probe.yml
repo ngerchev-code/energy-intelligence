@@ -1,0 +1,14 @@
+name: Probe ESO
+on:
+  push:
+    branches: ['probe/**']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -A "Mozilla/5.0" "https://www.eso.bg/doc/?460" -o p.html; wc -c p.html
+          grep -oiE '(src|href)="[^"]+\.js[^"]*"' p.html | head -30
+          grep -oiE "(url|ajax|fetch|getJSON|\\\$\.get|\\\$\.post)[^;]{0,160}" p.html | head -40
+          grep -n "Генерация" -A3 p.html | head -20
+          grep -oE '"[^"]*(api|json|data|ajax)[^"]*"' p.html | sort -u | head -40
