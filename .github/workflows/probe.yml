@@ -1,0 +1,14 @@
+name: Probe ESO
+on:
+  push:
+    branches: ['probe/**']
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s -c j.txt -A "EnergyIntelligenceBulgaria/1.0 (github.com/ngerchev-code/energy-intelligence)" "https://www.eso.bg/doc/?460" -o p.html
+          grep -n "getLiveData\|json.php" p.html | head
+          U=$(grep -oE "/api/[a-zA-Z0-9_./-]+json\.php" p.html | grep -v load_plus | head -1); echo "URL=$U"
+          curl -s -b j.txt -c j.txt -A "EnergyIntelligenceBulgaria/1.0" "https://www.eso.bg$U?start_live_session=1" -o s.txt; echo "session: $(head -c 200 s.txt)"
+          curl -s -b j.txt -A "EnergyIntelligenceBulgaria/1.0" "https://www.eso.bg$U" | head -c 3000; echo
