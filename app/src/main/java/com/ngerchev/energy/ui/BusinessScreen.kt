@@ -363,10 +363,10 @@ private fun Overview(c: Commodities, ships: Ships?, open: (Dir) -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("ТАНКЕРИ И LNG КОРАБИ", color = EColors.Text, fontSize = 12.sp, fontFamily = Body, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
-                    Text(if (ships == null || ships.status == "no_key") "очаква AIS ключ" else "Черно море · Проливите · Егейско · Източно Средиземно",
+                    Text("жива карта · Черно море · Проливите · Егейско",
                         color = EColors.Muted, fontSize = 11.sp, fontFamily = Body)
                 }
-                Num(if (ships == null || ships.status == "no_key") "—" else "${ships.ships.size}", 22.sp, EColors.Lime)
+                if (ships != null && ships.ships.isNotEmpty()) Num("${ships.ships.size}", 22.sp, EColors.Lime)
                 Text("  →", color = EColors.Muted, fontSize = 16.sp)
             }
         }
