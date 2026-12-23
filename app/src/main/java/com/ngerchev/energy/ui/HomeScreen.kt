@@ -131,6 +131,7 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
         val balance = Balances.latest(data.generation, feed?.loadActual.orEmpty(), data.flows)
         if (balance != null) item { BalanceTile(balance, feed?.flowsMeta) { go(Screen.TRADE) } }
         if (feed != null && feed.entsoeActive) item { UnitsTile(feed, balance?.time) }
+        item { BusinessTile(data.commodities) { go(Screen.BUSINESS) } }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
                 Text("Strategic Command Center →", color = EColors.OnSand, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -387,5 +388,25 @@ private fun UnitsTile(feed: com.ngerchev.energy.data.Feed, at: java.time.ZonedDa
             modifier = Modifier.clickable(role = Role.Button) { all = !all }.padding(vertical = 8.dp))
         feed.unitsNote?.let { Label(it, EColors.Muted) }
         Fresh(measuredKind(t), feed.unitsMeta, t, "производство по блок A73 · мощност A71")
+    }
+}
+
+
+/** Energy business at a glance: Brent, Bulgarian gas exchange, diesel in Bulgaria; opens „Енергиен бизнес“. */
+@Composable
+private fun BusinessTile(c: com.ngerchev.energy.logic.Commodities?, open: () -> Unit) {
+    Tile(modifier = Modifier.clickable(role = Role.Button, onClick = open)) {
+        SectionTitle("Енергиен бизнес", "петрол · горива · газова борса · въглища · метали · кораби")
+        if (c == null) { BodyText("Очаква данни от сървъра.", EColors.Muted, 13); return@Tile }
+        StatRow {
+            val brent = c.series("brent")?.last
+            Stat("Brent", brent?.let { fmt1(it.second) } ?: "—", "USD/bbl")
+            val gas = c.bgh["DA"]?.let { com.ngerchev.energy.logic.CommodityLogic.lastIndex(it) }?.first
+            Stat("Газ BG", gas?.index?.let { fmt1(it) } ?: "—", "EUR/MWh")
+            val diesel = c.fuels["BG"]?.get("diesel")?.withTax?.lastOrNull()
+            Stat("Дизел BG", diesel?.let { fmt2(it.second) } ?: "—", "EUR/l")
+        }
+        Text("Brent: EIA · газ: Balkan Gas Hub (BGHSPOT) · дизел: ЕК Oil Bulletin. Всичко →", color = EColors.Muted,
+            fontSize = 11.sp, fontFamily = Body, modifier = Modifier.padding(top = 8.dp))
     }
 }

@@ -44,6 +44,10 @@ data class MarketData(
     val radar: com.ngerchev.energy.logic.Radar? = null,
     val forums: com.ngerchev.energy.logic.Forums? = null,
     val lab: com.ngerchev.energy.logic.LabData? = null,
+    /** Energy business: oil, fuels, gas exchange, coal, metals (feed/commodities.json). */
+    val commodities: com.ngerchev.energy.logic.Commodities? = null,
+    /** Tankers and LNG carriers from AIS (feed/ships.json). */
+    val ships: com.ngerchev.energy.logic.Ships? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

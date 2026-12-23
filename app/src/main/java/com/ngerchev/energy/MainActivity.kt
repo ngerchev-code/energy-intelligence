@@ -142,6 +142,8 @@ private fun App(vm: MainViewModel) {
                         { vm.checkUpdate(manual = true) }, vm::downloadUpdate, pad)
                     data != null -> when (screen) {
                         Screen.HOME -> HomeScreen(data, vm.knowledge, pad, go)
+                        Screen.BUSINESS -> com.ngerchev.energy.ui.BusinessScreen(data.commodities, data.ships, pad, go)
+                        Screen.SHIPS -> com.ngerchev.energy.ui.ShipsScreen(data.ships, pad)
                         Screen.MARKET -> MarketScreen(data, pad)
                         Screen.EUROPE -> EuropeScreen(data, pad)
                         Screen.PRODUCTION -> GridScreen(data, pad)

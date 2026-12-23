@@ -31,6 +31,7 @@ jobs:
         env:
           ENTSOE_TOKEN: ${{ secrets.ENTSOE_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AISSTREAM_API_KEY: ${{ secrets.AISSTREAM_API_KEY }}
           OUT_DIR: out/feed
           PREV_BASE: https://raw.githubusercontent.com/${{ github.repository }}/data/feed
         run: python pipeline/fetch.py
