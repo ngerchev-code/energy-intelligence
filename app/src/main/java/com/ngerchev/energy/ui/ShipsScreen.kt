@@ -82,7 +82,8 @@ fun ShipsScreen(s: Ships?, padding: PaddingValues) {
     val now = remember(s) { Instant.now() }
     val ships = s?.ships.orEmpty().filter { filter == "all" || it.kind == filter }
     LazyColumn(contentPadding = screenPadding(padding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        item {
+        item { LiveVesselMap() }
+        if (s?.ships.orEmpty().isNotEmpty()) item {
             Tile {
                 SectionTitle("Танкери и LNG кораби", "Черно море · Проливите · Егейско · Източно Средиземно")
                 val kinds = listOf("all" to "Всички", "lng" to "LNG", "lpg" to "LPG", "oil" to "Нефт")
@@ -95,13 +96,7 @@ fun ShipsScreen(s: Ships?, padding: PaddingValues) {
             }
         }
         when {
-            s == null -> item { Notice("Очаква данни", "Сървърът още не е публикувал feed/ships.json.") }
-            s.status == "no_key" -> item {
-                Notice("Картата очаква AIS ключ",
-                    "Позициите на корабите идват в реално време от aisstream.io (безплатно). Нужен е ключ, който само " +
-                        "собственикът може да създаде: регистрация в aisstream.io → API Keys → ключът се записва в GitHub " +
-                        "Secrets като AISSTREAM_API_KEY. Ключът остава на сървъра и не стига до телефона.")
-            }
+            s == null || s.status == "no_key" -> Unit
             s.status == "error" -> item { Notice("Последното свързване с AIS е неуспешно", s.message ?: "", EColors.Track) }
         }
         val sel = ships.firstOrNull { it.mmsi == selected }
@@ -221,5 +216,47 @@ private fun ShipMap(coast: List<List<Pair<Double, Double>>>, ships: List<Ship>, 
                 .clickable(role = Role.Button) { scale = 1f; off = Offset.Zero }.padding(horizontal = 8.dp, vertical = 4.dp))
         if (ships.isEmpty()) Text("НЯМА ПОЗИЦИИ", color = EColors.Muted, fontSize = 11.sp, fontFamily = Body, fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Center))
+    }
+}
+
+
+/**
+ * Live AIS map of VesselFinder, embedded with their official free embed script (aismap.js), centred on the Black Sea,
+ * the Straits and the Aegean. The data stays inside VesselFinder's map: the app does not read, store or reprocess it.
+ */
+@Composable
+private fun LiveVesselMap() {
+    Tile(padding = 12.dp) {
+        SectionTitle("Кораби на живо", "VesselFinder · AIS")
+        val html = """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>html,body{margin:0;padding:0;background:#0b0d0c}</style></head><body>
+            <script type="text/javascript">
+            var width="100%"; var height="460"; var latitude="41.6"; var longitude="29.5"; var zoom="5"; var names=false;
+            </script>
+            <script type="text/javascript" src="https://www.vesselfinder.com/aismap.js"></script>
+            </body></html>"""
+        androidx.compose.ui.viewinterop.AndroidView(
+            factory = { ctx ->
+                android.webkit.WebView(ctx).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    setBackgroundColor(android.graphics.Color.parseColor("#0B0D0C"))
+                    webViewClient = object : android.webkit.WebViewClient() {
+                        // links inside the map (ship pages, ads) open in the browser, not inside the app
+                        override fun shouldOverrideUrlLoading(view: android.webkit.WebView, req: android.webkit.WebResourceRequest): Boolean {
+                            if (!req.isForMainFrame) return false
+                            runCatching { view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, req.url)) }
+                            return true
+                        }
+                    }
+                    loadDataWithBaseURL("https://ngerchev-code.github.io/", html, "text/html", "utf-8", null)
+                }
+            },
+            modifier = Modifier.fillMaxWidth().height(470.dp).clip(RoundedCornerShape(8.dp)),
+        )
+        Text("Жива карта на VesselFinder (вграждане по техните безплатни условия). Типът кораб – по цвета в картата; " +
+            "докосване показва име, курс и пристанище. Данните не се обработват от приложението.",
+            color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 6.dp))
+        LinkText("Отвори VesselFinder ↗", "https://www.vesselfinder.com/?lat=41.6&lon=29.5&zoom=5")
     }
 }
