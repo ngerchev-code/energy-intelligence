@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -42,7 +43,10 @@ import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ngerchev.energy.logic.Ship
@@ -81,20 +85,14 @@ fun ShipsScreen(s: Ships?, padding: PaddingValues) {
         item {
             Tile {
                 SectionTitle("Танкери и LNG кораби", "Черно море · Проливите · Егейско · Източно Средиземно")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("all" to "Всички", "lng" to "LNG", "lpg" to "LPG", "oil" to "Нефт и продукти").forEach { (k, l) ->
-                        Chip("$l · ${s?.ships.orEmpty().count { k == "all" || it.kind == k }}", filter == k) { filter = k }
-                    }
+                val kinds = listOf("all" to "Всички", "lng" to "LNG", "lpg" to "LPG", "oil" to "Нефт")
+                TabsBar(kinds.map { (k, l) -> "$l ${s?.ships.orEmpty().count { k == "all" || it.kind == k }}" },
+                    kinds.indexOfFirst { it.first == filter }.coerceAtLeast(0)) { filter = kinds[it].first }
                 }
-                Spacer(Modifier.padding(4.dp))
+                Spacer(Modifier.height(10.dp))
                 ShipMap(coast, ships, selected) { selected = it }
-                BodyText("Две пръсти: увеличение и местене. Докосване на кораб: маршрутът му за последните 48 ч.", EColors.Muted, 11)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
-                    listOf("lng" to "LNG", "lpg" to "LPG", "oil" to "Танкер").forEach { (k, l) ->
-                        Row(verticalAlignment = Alignment.CenterVertically) { Dot(kindColor(k), 8.dp); Spacer(Modifier.width(4.dp))
-                            Text(l, color = EColors.Muted, fontSize = 11.sp, fontFamily = Body) }
-                    }
-                }
+                Text("Два пръста – мащаб и местене · докосни кораб – маршрут 48 ч.", color = EColors.Muted, fontSize = 10.sp,
+                    fontFamily = Body, modifier = Modifier.padding(top = 6.dp))
             }
         }
         when {
@@ -152,12 +150,14 @@ private fun ShipMap(coast: List<List<Pair<Double, Double>>>, ships: List<Ship>, 
     var scale by remember { mutableFloatStateOf(1f) }
     var off by remember { mutableStateOf(Offset.Zero) }
     val land = EColors.Track; val shore = EColors.Line; val sea = EColors.Bg; val muted = EColors.Muted; val text = EColors.Text
-    Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp))
+    val measurer = rememberTextMeasurer()
+    val labelStyle = TextStyle(color = muted, fontSize = 9.sp, fontFamily = Body)
+    Box(Modifier.fillMaxWidth().aspectRatio(1.15f).clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp))
         .background(sea).clipToBounds()) {
-        Canvas(Modifier.fillMaxWidth().aspectRatio(1.25f)
+        Canvas(Modifier.fillMaxWidth().aspectRatio(1.15f)
             .pointerInput(Unit) {
                 detectTransformGestures { c, pan, zoom, _ ->
-                    val ns = (scale * zoom).coerceIn(1f, 8f)
+                    val ns = (scale * zoom).coerceIn(1f, 10f)
                     off = (off - c) * (ns / scale) + c + pan
                     scale = ns
                 }
@@ -165,46 +165,62 @@ private fun ShipMap(coast: List<List<Pair<Double, Double>>>, ships: List<Ship>, 
             .pointerInput(ships) {
                 detectTapGestures { tap ->
                     val p = ShipLogic.Projection(LAT0, LAT1, LON0, LON1, size.width.toFloat(), size.height.toFloat())
-                    val pick = ships.minByOrNull { sh ->
+                    fun d2(sh: Ship): Float {
                         val x = p.x(sh.last.lon) * scale + off.x; val y = p.y(sh.last.lat) * scale + off.y
-                        (x - tap.x) * (x - tap.x) + (y - tap.y) * (y - tap.y)
+                        return (x - tap.x) * (x - tap.x) + (y - tap.y) * (y - tap.y)
                     }
-                    val hit = pick?.let { sh ->
-                        val x = p.x(sh.last.lon) * scale + off.x; val y = p.y(sh.last.lat) * scale + off.y
-                        (x - tap.x) * (x - tap.x) + (y - tap.y) * (y - tap.y) < 48f * 48f
-                    } ?: false
-                    onPick(if (hit) pick?.mmsi else null)
+                    val pick = ships.minByOrNull(::d2)
+                    onPick(if (pick != null && d2(pick) < 48f * 48f) pick.mmsi else null)
                 }
             }) {
             val p = ShipLogic.Projection(LAT0, LAT1, LON0, LON1, size.width, size.height)
+            // faint graticule every 5 degrees
             withTransform({ translate(off.x, off.y); scale(scale, scale, Offset.Zero) }) {
+                var lon = 20.0
+                while (lon <= 40.0) { drawLine(shore.copy(alpha = 0.35f), Offset(p.x(lon), p.y(LAT1)), Offset(p.x(lon), p.y(LAT0)), 0.6f / scale); lon += 5.0 }
+                var lat = 30.0
+                while (lat <= 45.0) { drawLine(shore.copy(alpha = 0.35f), Offset(p.x(LON0), p.y(lat)), Offset(p.x(LON1), p.y(lat)), 0.6f / scale); lat += 5.0 }
                 coast.forEach { ring ->
                     val path = Path()
-                    ring.forEachIndexed { i, (lon, lat) -> if (i == 0) path.moveTo(p.x(lon), p.y(lat)) else path.lineTo(p.x(lon), p.y(lat)) }
+                    ring.forEachIndexed { i, (lo, la) -> if (i == 0) path.moveTo(p.x(lo), p.y(la)) else path.lineTo(p.x(lo), p.y(la)) }
                     path.close()
                     drawPath(path, land)
-                    drawPath(path, shore, style = Stroke(width = 1f / scale))
+                    drawPath(path, shore, style = Stroke(width = 1.2f / scale))
                 }
-                CITIES.forEach { (_, lat, lon) -> drawCircle(muted, 3f / scale, Offset(p.x(lon), p.y(lat))) }
                 ships.forEach { sh ->
                     val c = kindColor(sh.kind)
                     if (sh.mmsi == selected && sh.track.size > 1) {
                         val tr = Path()
                         sh.track.forEachIndexed { i, q -> if (i == 0) tr.moveTo(p.x(q.lon), p.y(q.lat)) else tr.lineTo(p.x(q.lon), p.y(q.lat)) }
-                        drawPath(tr, c, style = Stroke(width = 2.5f / scale))
+                        drawPath(tr, c, style = Stroke(width = 2.5f / scale, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8f / scale, 5f / scale))))
                     }
                     val r = (if (sh.mmsi == selected) 7f else 4.5f) / scale
+                    drawCircle(c.copy(alpha = 0.25f), r * 2.2f, Offset(p.x(sh.last.lon), p.y(sh.last.lat)))
                     drawCircle(c, r, Offset(p.x(sh.last.lon), p.y(sh.last.lat)))
                     if (sh.mmsi == selected) drawCircle(text, r + 3f / scale, Offset(p.x(sh.last.lon), p.y(sh.last.lat)), style = Stroke(1.5f / scale))
                 }
             }
+            // city markers and labels in screen space, so text stays readable at any zoom
+            CITIES.forEach { (name, lat, lon) ->
+                val x = p.x(lon) * scale + off.x; val y = p.y(lat) * scale + off.y
+                if (x in -20f..size.width + 20f && y in -20f..size.height + 20f) {
+                    drawCircle(muted, 2.5f, Offset(x, y))
+                    drawText(measurer, name, Offset(x + 5f, y - 14f), labelStyle)
+                }
+            }
         }
-        // City labels drawn as text overlay at their projected positions (only when not too zoomed out to clutter).
-        Column(Modifier.align(Alignment.TopStart).padding(6.dp)) {
-            Text("Черно море · Егейско · Източно Средиземно", color = muted, fontSize = 10.sp, fontFamily = Body)
+        Row(Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(5.dp)).background(EColors.Tile.copy(alpha = 0.85f))
+            .padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            listOf("lng" to "LNG", "lpg" to "LPG", "oil" to "Нефт").forEach { (k, l) ->
+                Dot(kindColor(k), 7.dp); Spacer(Modifier.width(3.dp))
+                Text("$l ${ships.count { it.kind == k }}", color = EColors.Text, fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.width(8.dp))
+            }
         }
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-        Text("Точки за ориентир: " + CITIES.joinToString(", ") { it.first }, color = EColors.Muted, fontSize = 10.sp, fontFamily = Body)
+        if (scale > 1.01f) Text("⟲ 1:1", color = EColors.OnLime, fontSize = 11.sp, fontFamily = Body, fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(5.dp)).background(EColors.Lime)
+                .clickable(role = Role.Button) { scale = 1f; off = Offset.Zero }.padding(horizontal = 8.dp, vertical = 4.dp))
+        if (ships.isEmpty()) Text("НЯМА ПОЗИЦИИ", color = EColors.Muted, fontSize = 11.sp, fontFamily = Body, fontWeight = FontWeight.Bold,
+            letterSpacing = 1.sp, modifier = Modifier.align(Alignment.Center))
     }
 }
