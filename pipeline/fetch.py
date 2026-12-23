@@ -36,6 +36,8 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tutorial  # noqa: E402
 import mix30  # noqa: E402
+import commodities  # noqa: E402
+import ships  # noqa: E402
 import strategy  # noqa: E402
 
 UTC = dt.timezone.utc
@@ -994,6 +996,19 @@ def main():
                 json.dump(m30, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         log(f"mix30 failed: {e}")
+    try:  # energy business: fuels, oil, gas, coal, metals, BG gas exchange; must never break the feed
+        com = commodities.build(load_prev("commodities.json"), NOW, log=log)
+        if com["sections"]:
+            with open(f"{OUT}/commodities.json", "w", encoding="utf-8") as f:
+                json.dump(com, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"commodities failed: {e}")
+    try:  # tankers and LNG carriers from live AIS (needs AISSTREAM_API_KEY)
+        sh = ships.build(load_prev("ships.json"), NOW, os.environ.get("AISSTREAM_API_KEY", "").strip(), log=log)
+        with open(f"{OUT}/ships.json", "w", encoding="utf-8") as f:
+            json.dump(sh, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"ships failed: {e}")
     pv = pv_profiles(load_prev("pv_profiles.json"))
     if pv:
         with open(f"{OUT}/pv_profiles.json", "w", encoding="utf-8") as f:
