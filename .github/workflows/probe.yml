@@ -7,4 +7,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python probe/probe.py
-      - run: git config user.name bot && git config user.email bot@x && git add probe/out && git commit -qm out && git push
+      - run: git config user.name bot && git config user.email bot@x && git add probe/out; true && git commit -qm out && git push
