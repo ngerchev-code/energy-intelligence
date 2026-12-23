@@ -88,7 +88,6 @@ fun ShipsScreen(s: Ships?, padding: PaddingValues) {
                 val kinds = listOf("all" to "Всички", "lng" to "LNG", "lpg" to "LPG", "oil" to "Нефт")
                 TabsBar(kinds.map { (k, l) -> "$l ${s?.ships.orEmpty().count { k == "all" || it.kind == k }}" },
                     kinds.indexOfFirst { it.first == filter }.coerceAtLeast(0)) { filter = kinds[it].first }
-                }
                 Spacer(Modifier.height(10.dp))
                 ShipMap(coast, ships, selected) { selected = it }
                 Text("Два пръста – мащаб и местене · докосни кораб – маршрут 48 ч.", color = EColors.Muted, fontSize = 10.sp,
