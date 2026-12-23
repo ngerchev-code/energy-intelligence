@@ -31,6 +31,8 @@ class EnergyRepository(context: Context) {
         val lessons = fetchFile("lessons.json")?.let { runCatching { FeedParser.parseLessons(it) }.getOrNull() }.orEmpty()
         val radar = fetchFile("radar.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseRadar(it) }.getOrNull() }
         val forums = fetchFile("forums.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseForums(it) }.getOrNull() }
+        val commodities = fetchFile("commodities.json")?.let { runCatching { com.ngerchev.energy.logic.CommodityLogic.parse(it) }.getOrNull() }
+        val ships = fetchFile("ships.json")?.let { runCatching { com.ngerchev.energy.logic.ShipLogic.parse(it) }.getOrNull() }
         val lab = fetchFile("lab.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseLab(it) }.getOrNull() }
         if (feed != null && feed.prices.isNotEmpty()) {
             val tomorrow = LocalDate.now(EnergyParser.SOFIA).plusDays(1)
@@ -52,10 +54,12 @@ class EnergyRepository(context: Context) {
                 radar = radar,
                 forums = forums,
                 lab = lab,
+                commodities = commodities,
+                ships = ships,
             )
         }
         loadDirect().copy(feed = feed, news = news, year = year, pv = pv, pvYears = pvYears, lessons = lessons, mix30 = mix30,
-            radar = radar, forums = forums, lab = lab)
+            radar = radar, forums = forums, lab = lab, commodities = commodities, ships = ships)
     }
 
     private suspend fun loadDirect(): MarketData = withContext(Dispatchers.IO) {

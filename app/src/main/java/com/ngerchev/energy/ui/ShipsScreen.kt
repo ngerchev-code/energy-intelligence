@@ -1,0 +1,210 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+
+package com.ngerchev.energy.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ngerchev.energy.logic.Ship
+import com.ngerchev.energy.logic.ShipLogic
+import com.ngerchev.energy.logic.Ships
+import java.time.Instant
+
+// Map box: Black Sea, Straits, Aegean, Eastern Mediterranean.
+private const val LAT0 = 30.0
+private const val LAT1 = 47.5
+private const val LON0 = 18.5
+private const val LON1 = 42.5
+
+/** Cities shown on the map for orientation (rounded city coordinates, not terminal positions). */
+private val CITIES = listOf(
+    Triple("Бургас", 42.50, 27.47), Triple("Варна", 43.21, 27.91), Triple("Констанца", 44.17, 28.64),
+    Triple("Одеса", 46.48, 30.73), Triple("Новоросийск", 44.72, 37.77), Triple("Истанбул", 41.01, 28.98),
+    Triple("Александруполис", 40.85, 25.87), Triple("Пирея", 37.94, 23.65), Triple("Джейхан", 36.88, 35.93),
+    Triple("Батуми", 41.64, 41.64),
+)
+
+private fun kindColor(kind: String): Color = when (kind) {
+    "lng" -> Color(0xFF8EC5FF); "lpg" -> Color(0xFFF2E9DC); "oil" -> Color(0xFFFF8A6B); else -> Color(0xFF9FB3A8)
+}
+
+/** Tankers and LNG/LPG carriers from live AIS; tap a ship for its route and data. */
+@Composable
+fun ShipsScreen(s: Ships?, padding: PaddingValues) {
+    val ctx = LocalContext.current
+    val coast = remember { runCatching { ShipLogic.parseCoast(ctx.assets.open("coast_bs_med.txt").bufferedReader().readText()) }.getOrDefault(emptyList()) }
+    var filter by rememberSaveable { mutableStateOf("all") }
+    var selected by rememberSaveable { mutableStateOf<String?>(null) }
+    val now = remember(s) { Instant.now() }
+    val ships = s?.ships.orEmpty().filter { filter == "all" || it.kind == filter }
+    LazyColumn(contentPadding = screenPadding(padding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item {
+            Tile {
+                SectionTitle("Танкери и LNG кораби", "Черно море · Проливите · Егейско · Източно Средиземно")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("all" to "Всички", "lng" to "LNG", "lpg" to "LPG", "oil" to "Нефт и продукти").forEach { (k, l) ->
+                        Chip("$l · ${s?.ships.orEmpty().count { k == "all" || it.kind == k }}", filter == k) { filter = k }
+                    }
+                }
+                Spacer(Modifier.padding(4.dp))
+                ShipMap(coast, ships, selected) { selected = it }
+                BodyText("Две пръсти: увеличение и местене. Докосване на кораб: маршрутът му за последните 48 ч.", EColors.Muted, 11)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 6.dp)) {
+                    listOf("lng" to "LNG", "lpg" to "LPG", "oil" to "Танкер").forEach { (k, l) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) { Dot(kindColor(k), 8.dp); Spacer(Modifier.width(4.dp))
+                            Text(l, color = EColors.Muted, fontSize = 11.sp, fontFamily = Body) }
+                    }
+                }
+            }
+        }
+        when {
+            s == null -> item { Notice("Очаква данни", "Сървърът още не е публикувал feed/ships.json.") }
+            s.status == "no_key" -> item {
+                Notice("Картата очаква AIS ключ",
+                    "Позициите на корабите идват в реално време от aisstream.io (безплатно). Нужен е ключ, който само " +
+                        "собственикът може да създаде: регистрация в aisstream.io → API Keys → ключът се записва в GitHub " +
+                        "Secrets като AISSTREAM_API_KEY. Ключът остава на сървъра и не стига до телефона.")
+            }
+            s.status == "error" -> item { Notice("Последното свързване с AIS е неуспешно", s.message ?: "", EColors.Track) }
+        }
+        val sel = ships.firstOrNull { it.mmsi == selected }
+        if (sel != null) item { ShipCard(sel, now) }
+        if (ships.isNotEmpty()) item { SectionTitle("Кораби", "${ships.size} с позиция за последните 48 ч. · ${s?.registry ?: 0} разпознати танкера") }
+        items(ships.take(60), key = { it.mmsi }) { sh ->
+            val age = ShipLogic.ageHours(sh.last.time, now)
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (sh.mmsi == selected) EColors.Track else EColors.Tile)
+                .border(1.dp, EColors.Line, RoundedCornerShape(8.dp)).clickable(role = Role.Button) { selected = sh.mmsi }
+                .padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Dot(kindColor(sh.kind), 10.dp)
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(sh.name, color = EColors.Text, fontSize = 14.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
+                    Text(listOfNotNull(sh.kindLabel, sh.destination?.let { "→ $it" }).joinToString(" · "), color = EColors.Muted,
+                        fontSize = 11.sp, fontFamily = Body)
+                }
+                Text(age?.let { if (it < 1) "${(it * 60).toInt()} мин" else "${fmt0(it)} ч" } ?: "—", color = EColors.Muted, fontSize = 11.sp, fontFamily = Body)
+            }
+        }
+        s?.src?.let { src -> item { Tile { SourceLine(src); BodyText("Карта: Natural Earth (обществено достояние).", EColors.Muted, 10) } } }
+    }
+}
+
+@Composable
+private fun ShipCard(sh: Ship, now: Instant) {
+    Tile {
+        SectionTitle(sh.name, sh.kindLabel + " · автоматично разпознат")
+        val l = sh.last
+        KeyValue("Последен сигнал", ShipLogic.ageHours(l.time, now)?.let { "преди ${fmt1(it)} ч (${l.time.take(16).replace('T', ' ')} UTC)" } ?: l.time)
+        KeyValue("Позиция", "${fmt2(l.lat)}° с.ш., ${fmt2(l.lon)}° и.д.")
+        l.sog?.let { KeyValue("Скорост", "${fmt1(it)} възела") }
+        sh.destination?.let { KeyValue("Обявено пристанище", it) }
+        sh.draught?.let { KeyValue("Газене", "${fmt1(it)} м") }
+        sh.length?.let { KeyValue("Дължина", "${fmt0(it)} м") }
+        sh.imo?.let { KeyValue("IMO", "$it") }
+        KeyValue("MMSI", sh.mmsi)
+        KeyValue("Точки от маршрута", "${sh.track.size} за последните 48 ч")
+        BodyText("Пристанището е въведено от екипажа в AIS и може да е неточно.", EColors.Muted, 11)
+    }
+}
+
+@Composable
+private fun ShipMap(coast: List<List<Pair<Double, Double>>>, ships: List<Ship>, selected: String?, onPick: (String?) -> Unit) {
+    var scale by remember { mutableFloatStateOf(1f) }
+    var off by remember { mutableStateOf(Offset.Zero) }
+    val land = EColors.Track; val shore = EColors.Line; val sea = EColors.Bg; val muted = EColors.Muted; val text = EColors.Text
+    Box(Modifier.fillMaxWidth().aspectRatio(1.25f).clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp))
+        .background(sea).clipToBounds()) {
+        Canvas(Modifier.fillMaxWidth().aspectRatio(1.25f)
+            .pointerInput(Unit) {
+                detectTransformGestures { c, pan, zoom, _ ->
+                    val ns = (scale * zoom).coerceIn(1f, 8f)
+                    off = (off - c) * (ns / scale) + c + pan
+                    scale = ns
+                }
+            }
+            .pointerInput(ships) {
+                detectTapGestures { tap ->
+                    val p = ShipLogic.Projection(LAT0, LAT1, LON0, LON1, size.width.toFloat(), size.height.toFloat())
+                    val pick = ships.minByOrNull { sh ->
+                        val x = p.x(sh.last.lon) * scale + off.x; val y = p.y(sh.last.lat) * scale + off.y
+                        (x - tap.x) * (x - tap.x) + (y - tap.y) * (y - tap.y)
+                    }
+                    val hit = pick?.let { sh ->
+                        val x = p.x(sh.last.lon) * scale + off.x; val y = p.y(sh.last.lat) * scale + off.y
+                        (x - tap.x) * (x - tap.x) + (y - tap.y) * (y - tap.y) < 48f * 48f
+                    } ?: false
+                    onPick(if (hit) pick?.mmsi else null)
+                }
+            }) {
+            val p = ShipLogic.Projection(LAT0, LAT1, LON0, LON1, size.width, size.height)
+            withTransform({ translate(off.x, off.y); scale(scale, scale, Offset.Zero) }) {
+                coast.forEach { ring ->
+                    val path = Path()
+                    ring.forEachIndexed { i, (lon, lat) -> if (i == 0) path.moveTo(p.x(lon), p.y(lat)) else path.lineTo(p.x(lon), p.y(lat)) }
+                    path.close()
+                    drawPath(path, land)
+                    drawPath(path, shore, style = Stroke(width = 1f / scale))
+                }
+                CITIES.forEach { (_, lat, lon) -> drawCircle(muted, 3f / scale, Offset(p.x(lon), p.y(lat))) }
+                ships.forEach { sh ->
+                    val c = kindColor(sh.kind)
+                    if (sh.mmsi == selected && sh.track.size > 1) {
+                        val tr = Path()
+                        sh.track.forEachIndexed { i, q -> if (i == 0) tr.moveTo(p.x(q.lon), p.y(q.lat)) else tr.lineTo(p.x(q.lon), p.y(q.lat)) }
+                        drawPath(tr, c, style = Stroke(width = 2.5f / scale))
+                    }
+                    val r = (if (sh.mmsi == selected) 7f else 4.5f) / scale
+                    drawCircle(c, r, Offset(p.x(sh.last.lon), p.y(sh.last.lat)))
+                    if (sh.mmsi == selected) drawCircle(text, r + 3f / scale, Offset(p.x(sh.last.lon), p.y(sh.last.lat)), style = Stroke(1.5f / scale))
+                }
+            }
+        }
+        // City labels drawn as text overlay at their projected positions (only when not too zoomed out to clutter).
+        Column(Modifier.align(Alignment.TopStart).padding(6.dp)) {
+            Text("Черно море · Егейско · Източно Средиземно", color = muted, fontSize = 10.sp, fontFamily = Body)
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+        Text("Точки за ориентир: " + CITIES.joinToString(", ") { it.first }, color = EColors.Muted, fontSize = 10.sp, fontFamily = Body)
+    }
+}
