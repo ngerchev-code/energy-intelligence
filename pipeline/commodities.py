@@ -295,8 +295,11 @@ def parse_bgh(rows: list) -> list[dict]:
         day = r.get("day")
         if not day:
             continue
-        out.append(dict(day=day, volume_mwh=_num(r.get("volume")), trades=int(r.get("trades_cnt") or 0),
-                        vwap=_num(r.get("vwa_price")), index=_num(r.get("reference_price_unrounded") or r.get("reference_price")),
+        vol, idx = _num(r.get("volume")), _num(r.get("reference_price_unrounded") or r.get("reference_price"))
+        if vol is None and idx is None:  # future gas day or no trading: no row, never a zero
+            continue
+        out.append(dict(day=day, volume_mwh=vol, trades=int(_num(r.get("trades_cnt")) or 0),
+                        vwap=_num(r.get("vwa_price")), index=idx,
                         change_pct=_num(r.get("relative"))))
     return sorted(out, key=lambda x: x["day"])
 

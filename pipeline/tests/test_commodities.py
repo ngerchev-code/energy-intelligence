@@ -108,7 +108,8 @@ class BghTest(unittest.TestCase):
         rows = [{"day": "2026-12-23", "volume": 58012, "reference_price": "62.90", "relative": "-5.04", "vwa_price": "62.91",
                  "trades_cnt": 191, "reference_price_unrounded": "62.90090"},
                 {"day": "2026-12-22", "volume": 61662, "reference_price": "65.96", "relative": "-5.09", "vwa_price": "66.25",
-                 "trades_cnt": 290, "reference_price_unrounded": "65.96201"}]
+                 "trades_cnt": 290, "reference_price_unrounded": "65.96201"},
+                {"day": "2026-12-25", "volume": "-", "reference_price": "-", "trades_cnt": "-", "vwa_price": "-"}]
         p = c.parse_bgh(rows)
         self.assertEqual(p[0]["day"], "2026-12-22")
         self.assertEqual(p[1], dict(day="2026-12-23", volume_mwh=58012.0, trades=191, vwap=62.91, index=62.9009, change_pct=-5.04))
