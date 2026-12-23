@@ -8,12 +8,12 @@ home=get("https://www.balkangashub.bg/en").decode()
 tok=re.search(r'csrf-token" content="([^"]+)"',home).group(1)
 js=re.search(r'src="(/js/app\.js[^"]*)"',home).group(1)
 open("probe/out/bgh_app.js","wb").write(get("https://www.balkangashub.bg"+js))
-for p in ["/en/conditions-for-use-of-the-website","/en/api-services","/en/products/api-services"]:
+for p in []:
     try: open("probe/out/bgh"+p.replace("/","_")+".html","wb").write(get("https://www.balkangashub.bg"+p)); print("ok",p)
     except Exception as e: print("ERR",p,e)
-for body in [{"start":"2026-12-10","end":"2026-12-22"},{"from":"2026-12-10","to":"2026-12-22"},{"period_from":"2026-12-10","period_to":"2026-12-22"}]:
+for body in [{"date_from":"2026-11-23","date_to":"2026-12-23","type":"","currency":"EUR","year":""},{"date_from":"2026-11-23","date_to":"2026-12-23","type":"dayahead","currency":"EUR","year":""}]:
     try:
         b=get("https://www.balkangashub.bg/ajax/spotMarketData",urllib.parse.urlencode(body).encode(),
               {"X-CSRF-TOKEN":tok,"X-Requested-With":"XMLHttpRequest","Referer":"https://www.balkangashub.bg/en"})
-        print(body, b[:1500]); 
+        print(body, b[:3000]); open('probe/out/bgh_spot.json','wb').write(b); 
     except Exception as e: print("ERR",body,e)
