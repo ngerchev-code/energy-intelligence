@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="L8Li5STDJPR9wn9hNJpZnEQNCKTH5Xo5qVl9cebr">
+
+    <title>Balkan Gas Hub</title>
+
+    <!-- Fonts -->
+    <link rel="dns-prefetch" href="//fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css?family=Nunito" rel="stylesheet">
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css">
+
+    <!-- Styles -->
+    <link href="/css/app.css?id=eefd94427a86e275749e3b98316e9a50" rel="stylesheet">
+    <link href="https://www.balkangashub.bg/css/alertify.css" rel="stylesheet">
+    <link href="https://www.balkangashub.bg/css/daterangepicker.css" rel="stylesheet">
+    <link href="https://www.balkangashub.bg/css/Chart.min.css" rel="stylesheet">
+    <link href="https://www.balkangashub.bg/css/bootstrap4-toggle.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.1.0/css/flag-icon.min.css" rel="stylesheet">
+    <link href="//maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/jquery.dataTables.min.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/1.6.5/css/buttons.dataTables.min.css"/>
+
+
+</head>
+<body>
+    <div class="js-cookie-consent cookie-consent">
+
+    <span class="cookie-consent__message">
+        Your experience on this site will be improved by allowing cookies. By continuing to use this site, you agree to our use of cookies.
+    </span>
+
+    <button class="js-cookie-consent-agree cookie-consent__agree">
+        Allow cookies
+    </button>
+
+</div>
+
+    <script>
+
+        window.laravelCookieConsent = (function () {
+
+            const COOKIE_VALUE = 1;
+            const COOKIE_DOMAIN = 'www.balkangashub.bg';
+
+            function consentWithCookies() {
+                setCookie('laravel_cookie_consent', COOKIE_VALUE, 7);
+                hideCookieDialog();
+            }
+
+            function cookieExists(name) {
+                return (document.cookie.split('; ').indexOf(name + '=' + COOKIE_VALUE) !== -1);
+            }
+
+            function hideCookieDialog() {
+                const dialogs = document.getElementsByClassName('js-cookie-consent');
+
+                for (let i = 0; i < dialogs.length; ++i) {
+                    dialogs[i].style.display = 'none';
+                }
+            }
+
+            function setCookie(name, value, expirationInDays) {
+                const date = new Date();
+                date.setTime(date.getTime() + (expirationInDays * 24 * 60 * 60 * 1000));
+                document.cookie = name + '=' + value
+                    + ';expires=' + date.toUTCString()
+                    + ';domain=' + COOKIE_DOMAIN
+                    + ';path=/';
+            }
+
+            if (cookieExists('laravel_cookie_consent')) {
+                hideCookieDialog();
+            }
+
+            const buttons = document.getElementsByClassName('js-cookie-consent-agree');
+
+            for (let i = 0; i < buttons.length; ++i) {
+                buttons[i].addEventListener('click', consentWithCookies);
+            }
+
+            return {
+                consentWithCookies: consentWithCookies,
+                hideCookieDialog: hideCookieDialog
+            };
+        })();
+    </script>
+
+    <div id="app">
+        <nav id="navbar-top" class="navbar navbar-expand-md navbar-light bg-white">
+    <div class="container">
+        <div class="navbar-collapse navbar-expand">
+            <ul class="navbar-nav ml-auto float-right">
+                <!-- Authentication Links -->
+<li class="nav-item">
+    <a class="nav-link login-link" href="https://www.balkangashub.bg/en/login">Login</a>
+</li>
+                <li class="nav-item flag-icon flag-icon-gb">
+                    <a class="nav-link lang-link " href="https://www.balkangashub.bg/en"></a>
+                </li>
+                <li class="nav-item flag-icon flag-icon-bg ml-2">
+                    <a class="nav-link lang-link " href="https://www.balkangashub.bg/bg"></a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="bg-white">
+    <div class="container logo">
+        <a class="navbar-brand" href="https://www.balkangashub.bg">
+            <img src="https://www.balkangashub.bg/imgs/logo_1.png" />
+        </a>
+    </div>
+</div>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white" id="navbar-main">
+    <div class="container">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav">
+                                                            <li class="nav-item dropdown">
+                                                            <a class="nav-link dropdown-toggle " data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">About Us</a>
+                                <div class="dropdown-menu">
+                                                                    <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/management-statement">Management Statement</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/company">About The Company</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/ownership">Ownership</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/structure">Structure</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/monthly-reports">Monthly Reports</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/statements-and-reports">Financial Statements</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/links">Useful links</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/privacy">Data Protection</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/about-us/disclaimer">Conditions for use of the website</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/contacts">Contact Us</a>
+                                                                                                    </div>
+                                                    </li>
+                                                            <li class="nav-item dropdown">
+                                                            <a class="nav-link dropdown-toggle " data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Products And Services</a>
+                                <div class="dropdown-menu">
+                                                                    <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/balancing-actions">TSO Balancing actions</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/trading-calendars">Trading Calendars</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/short-term-products">Short-term Exchange Segment</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/long-term-products">Long-term Exchange Segment</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/lng-auction">LNG Auction Service</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/auction-settings">Auction Setting Service</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/trading-point-ugs-chiren">Trading point UGS Chiren</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/trading-point-igb-locational">Тrading point IGB Locational</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/trading-point-ip-stara-zagora">Тrading point IP Stara Zagora</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/trading-point-gis-galata">Тrading point GIS GALATA</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/rulebook">Rulebook</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/api-services">API Services</a>
+                                                                        <div class="dropdown-divider"></div>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/products/fees">Fees</a>
+                                                                                                    </div>
+                                                    </li>
+                                                            <li class="nav-item dropdown">
+                                                            <a class="nav-link dropdown-toggle " data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Membership</a>
+                                <div class="dropdown-menu">
+                                                                    <a class="dropdown-item" href="https://www.balkangashub.bg/en/membership/admission">Registration Process</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/membership/members">Members</a>
+                                                                                                    </div>
+                                                    </li>
+                                                            <li class="nav-item ">
+                                                                                            <a class="nav-link dropdown-toggle " href="https://www.balkangashub.bg/en/remit">REMIT</a>
+                                                                                    </li>
+                                                            <li class="nav-item ">
+                                                                                            <a class="nav-link dropdown-toggle " href="https://www.balkangashub.bg/en/news">News</a>
+                                                                                    </li>
+                                                            <li class="nav-item ">
+                                                                                            <a class="nav-link dropdown-toggle " href="https://www.balkangashub.bg/en/market-surveillance">Market Surveillance</a>
+                                                                                    </li>
+                                                            <li class="nav-item dropdown">
+                                                            <a class="nav-link dropdown-toggle text-color-animation" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">Clearing and Settlement</a>
+                                <div class="dropdown-menu">
+                                                                    <a class="dropdown-item" href="https://www.balkangashub.bg/en/clearing-documents">Clearing Documents</a>
+                                                                                                        <a class="dropdown-item" href="https://www.balkangashub.bg/en/clearing-selection-procedure">Clearing selection procedure</a>
+                                                                                                    </div>
+                                                    </li>
+                                                            <li class="nav-item ">
+                                                                                            <a class="nav-link dropdown-toggle" href="https://iip.balkangashub.bg">iip</a>
+                                                                                    </li>
+                            </ul>
+        </div>
+    </div>
+</nav>
+        <main class="py-0">
+            <div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+    <div class="carousel-inner w-100">
+        <div class="carousel-item active w-100">
+            <img class="d-block w-100" height="397" src="https://www.balkangashub.bg/imgs/image_1920x397.png" alt="First slide">
+        </div>
+        <div class="carousel-item w-100">
+            <img class="d-block w-100" height="397" src="https://www.balkangashub.bg/imgs/gas_2.jpeg" alt="Second slide">
+        </div>
+        <div class="carousel-item w-100">
+            <img class="d-block w-100" height="397" src="https://www.balkangashub.bg/imgs/3.png" alt="Third slide">
+        </div>
+    </div>
+    <a class="carousel-control-prev" href="#carouselExampleControls" role="button" data-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="sr-only">Previous</span>
+    </a>
+    <a class="carousel-control-next" href="#carouselExampleControls" role="button" data-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="sr-only">Next</span>
+    </a>
+</div>
+
+<div class="container bg-white">
+    <div class="content justify-content-center rounded">
+        <div class="row justify-content-right">
+            <div class="col-8">
+                <ul class="list-group list-group-horizontal-xl">
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link" data-market-type="WD" href="#">Intraday</a>
+                    </li>
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link active" data-market-type="DA" href="#">Day Ahead</a>
+                    </li>
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link" data-market-type="WEEK" href="#">Weeks</a>
+                    </li>
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link" data-market-type="MONTH" href="#">Months</a>
+                    </li>
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link" data-market-type="QUARTER" href="#">Quarters</a>
+                    </li>
+                    <li class="list-group-item p-2 border-0">
+                        <div class="date-range-picker" id="period-picker">
+                            <i class="fa fa-calendar float-left"></i>
+                            &nbsp;
+                            <span></span>
+                            &nbsp;
+                            <i class="fa fa-caret-down float-right"></i>
+                        </div>
+                        <select class="form-control d-none" name="years">
+                                                                                            <option value="2027">Year 2027</option>
+                                                                <option value="2026">Year 2026</option>
+                                                                                            <option value="2025">Year 2025</option>
+                                                                                            <option value="2024">Year 2024</option>
+                                                                                            <option value="2023">Year 2023</option>
+                                                                                            <option value="2022">Year 2022</option>
+                                                                                            <option value="2021">Year 2021</option>
+                                                                                            <option value="2020">Year 2020</option>
+                                                    </select>
+                    </li>
+                </ul>
+            </div>
+            <div class="col-4 text-right report-type">
+                <ul class="list-group list-group-horizontal float-right">
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link link-table active" data-toggle="tab" href="#content-table">Table</a>
+                    </li>
+                    <li class="list-group-item p-2 border-0">
+                        <a class="btn btn-link link-chart" data-toggle="tab" href="#content-chart">Chart</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <hr>
+        <div class="row">
+            <div class="col-12" id="date-picker-label"><span>&nbsp;</span></div>
+        </div>
+        <div class="row" id="market-data">
+            <div class="col-12 tab-content table-responsive">
+                <div class="tab-pane fade " id="content-table">
+                    <img class="spinner" alt="" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBzdGFuZGFsb25lPSJubyI/Pgo8IURPQ1RZUEUgc3ZnIFBVQkxJQyAiLS8vVzNDLy9EVEQgU1ZHIDEuMS8vRU4iICJodHRwOi8vd3d3LnczLm9yZy9HcmFwaGljcy9TVkcvMS4xL0RURC9zdmcxMS5kdGQiPgo8c3ZnIHdpZHRoPSI0MHB4IiBoZWlnaHQ9IjQwcHgiIHZpZXdCb3g9IjAgMCA0MCA0MCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWw6c3BhY2U9InByZXNlcnZlIiBzdHlsZT0iZmlsbC1ydWxlOmV2ZW5vZGQ7Y2xpcC1ydWxlOmV2ZW5vZGQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1taXRlcmxpbWl0OjEuNDE0MjE7IiB4PSIwcHgiIHk9IjBweCI+CiAgICA8ZGVmcz4KICAgICAgICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPjwhW0NEQVRBWwogICAgICAgICAgICBALXdlYmtpdC1rZXlmcmFtZXMgc3BpbiB7CiAgICAgICAgICAgICAgZnJvbSB7CiAgICAgICAgICAgICAgICAtd2Via2l0LXRyYW5zZm9ybTogcm90YXRlKDBkZWcpCiAgICAgICAgICAgICAgfQogICAgICAgICAgICAgIHRvIHsKICAgICAgICAgICAgICAgIC13ZWJraXQtdHJhbnNmb3JtOiByb3RhdGUoLTM1OWRlZykKICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgQGtleWZyYW1lcyBzcGluIHsKICAgICAgICAgICAgICBmcm9tIHsKICAgICAgICAgICAgICAgIHRyYW5zZm9ybTogcm90YXRlKDBkZWcpCiAgICAgICAgICAgICAgfQogICAgICAgICAgICAgIHRvIHsKICAgICAgICAgICAgICAgIHRyYW5zZm9ybTogcm90YXRlKC0zNTlkZWcpCiAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgICAgIHN2ZyB7CiAgICAgICAgICAgICAgICAtd2Via2l0LXRyYW5zZm9ybS1vcmlnaW46IDUwJSA1MCU7CiAgICAgICAgICAgICAgICAtd2Via2l0LWFuaW1hdGlvbjogc3BpbiAxLjVzIGxpbmVhciBpbmZpbml0ZTsKICAgICAgICAgICAgICAgIC13ZWJraXQtYmFja2ZhY2UtdmlzaWJpbGl0eTogaGlkZGVuOwogICAgICAgICAgICAgICAgYW5pbWF0aW9uOiBzcGluIDEuNXMgbGluZWFyIGluZmluaXRlOwogICAgICAgICAgICB9CiAgICAgICAgXV0+PC9zdHlsZT4KICAgIDwvZGVmcz4KICAgIDxnIGlkPSJvdXRlciI+CiAgICAgICAgPGc+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0yMCwwQzIyLjIwNTgsMCAyMy45OTM5LDEuNzg4MTMgMjMuOTkzOSwzLjk5MzlDMjMuOTkzOSw2LjE5OTY4IDIyLjIwNTgsNy45ODc4MSAyMCw3Ljk4NzgxQzE3Ljc5NDIsNy45ODc4MSAxNi4wMDYxLDYuMTk5NjggMTYuMDA2MSwzLjk5MzlDMTYuMDA2MSwxLjc4ODEzIDE3Ljc5NDIsMCAyMCwwWiIgc3R5bGU9ImZpbGw6YmxhY2s7Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnPgogICAgICAgICAgICA8cGF0aCBkPSJNNS44NTc4Niw1Ljg1Nzg2QzcuNDE3NTgsNC4yOTgxNSA5Ljk0NjM4LDQuMjk4MTUgMTEuNTA2MSw1Ljg1Nzg2QzEzLjA2NTgsNy40MTc1OCAxMy4wNjU4LDkuOTQ2MzggMTEuNTA2MSwxMS41MDYxQzkuOTQ2MzgsMTMuMDY1OCA3LjQxNzU4LDEzLjA2NTggNS44NTc4NiwxMS41MDYxQzQuMjk4MTUsOS45NDYzOCA0LjI5ODE1LDcuNDE3NTggNS44NTc4Niw1Ljg1Nzg2WiIgc3R5bGU9ImZpbGw6cmdiKDIxMCwyMTAsMjEwKTsiLz4KICAgICAgICA8L2c+CiAgICAgICAgPGc+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0yMCwzMi4wMTIyQzIyLjIwNTgsMzIuMDEyMiAyMy45OTM5LDMzLjgwMDMgMjMuOTkzOSwzNi4wMDYxQzIzLjk5MzksMzguMjExOSAyMi4yMDU4LDQwIDIwLDQwQzE3Ljc5NDIsNDAgMTYuMDA2MSwzOC4yMTE5IDE2LjAwNjEsMzYuMDA2MUMxNi4wMDYxLDMzLjgwMDMgMTcuNzk0MiwzMi4wMTIyIDIwLDMyLjAxMjJaIiBzdHlsZT0iZmlsbDpyZ2IoMTMwLDEzMCwxMzApOyIvPgogICAgICAgIDwvZz4KICAgICAgICA8Zz4KICAgICAgICAgICAgPHBhdGggZD0iTTI4LjQ5MzksMjguNDkzOUMzMC4wNTM2LDI2LjkzNDIgMzIuNTgyNCwyNi45MzQyIDM0LjE0MjEsMjguNDkzOUMzNS43MDE5LDMwLjA1MzYgMzUuNzAxOSwzMi41ODI0IDM0LjE0MjEsMzQuMTQyMUMzMi41ODI0LDM1LjcwMTkgMzAuMDUzNiwzNS43MDE5IDI4LjQ5MzksMzQuMTQyMUMyNi45MzQyLDMyLjU4MjQgMjYuOTM0MiwzMC4wNTM2IDI4LjQ5MzksMjguNDkzOVoiIHN0eWxlPSJmaWxsOnJnYigxMDEsMTAxLDEwMSk7Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnPgogICAgICAgICAgICA8cGF0aCBkPSJNMy45OTM5LDE2LjAwNjFDNi4xOTk2OCwxNi4wMDYxIDcuOTg3ODEsMTcuNzk0MiA3Ljk4NzgxLDIwQzcuOTg3ODEsMjIuMjA1OCA2LjE5OTY4LDIzLjk5MzkgMy45OTM5LDIzLjk5MzlDMS43ODgxMywyMy45OTM5IDAsMjIuMjA1OCAwLDIwQzAsMTcuNzk0MiAxLjc4ODEzLDE2LjAwNjEgMy45OTM5LDE2LjAwNjFaIiBzdHlsZT0iZmlsbDpyZ2IoMTg3LDE4NywxODcpOyIvPgogICAgICAgIDwvZz4KICAgICAgICA8Zz4KICAgICAgICAgICAgPHBhdGggZD0iTTUuODU3ODYsMjguNDkzOUM3LjQxNzU4LDI2LjkzNDIgOS45NDYzOCwyNi45MzQyIDExLjUwNjEsMjguNDkzOUMxMy4wNjU4LDMwLjA1MzYgMTMuMDY1OCwzMi41ODI0IDExLjUwNjEsMzQuMTQyMUM5Ljk0NjM4LDM1LjcwMTkgNy40MTc1OCwzNS43MDE5IDUuODU3ODYsMzQuMTQyMUM0LjI5ODE1LDMyLjU4MjQgNC4yOTgxNSwzMC4wNTM2IDUuODU3ODYsMjguNDkzOVoiIHN0eWxlPSJmaWxsOnJnYigxNjQsMTY0LDE2NCk7Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnPgogICAgICAgICAgICA8cGF0aCBkPSJNMzYuMDA2MSwxNi4wMDYxQzM4LjIxMTksMTYuMDA2MSA0MCwxNy43OTQyIDQwLDIwQzQwLDIyLjIwNTggMzguMjExOSwyMy45OTM5IDM2LjAwNjEsMjMuOTkzOUMzMy44MDAzLDIzLjk5MzkgMzIuMDEyMiwyMi4yMDU4IDMyLjAxMjIsMjBDMzIuMDEyMiwxNy43OTQyIDMzLjgwMDMsMTYuMDA2MSAzNi4wMDYxLDE2LjAwNjFaIiBzdHlsZT0iZmlsbDpyZ2IoNzQsNzQsNzQpOyIvPgogICAgICAgIDwvZz4KICAgICAgICA8Zz4KICAgICAgICAgICAgPHBhdGggZD0iTTI4LjQ5MzksNS44NTc4NkMzMC4wNTM2LDQuMjk4MTUgMzIuNTgyNCw0LjI5ODE1IDM0LjE0MjEsNS44NTc4NkMzNS43MDE5LDcuNDE3NTggMzUuNzAxOSw5Ljk0NjM4IDM0LjE0MjEsMTEuNTA2MUMzMi41ODI0LDEzLjA2NTggMzAuMDUzNiwxMy4wNjU4IDI4LjQ5MzksMTEuNTA2MUMyNi45MzQyLDkuOTQ2MzggMjYuOTM0Miw3LjQxNzU4IDI4LjQ5MzksNS44NTc4NloiIHN0eWxlPSJmaWxsOnJnYig1MCw1MCw1MCk7Ii8+CiAgICAgICAgPC9nPgogICAgPC9nPgo8L3N2Zz4K" />
+                    <table class="table table-borderless table-striped w-100" id="table-trade-data">
+                        <thead class="text-center">
+                            <tr>
+                                <th class="align-middle" data-day>Gas day</th>
+                                <th>Traded Volume <span data-star ></span><br><small data-unit-volume>(MWh/d)</small></th>
+                                <th>Trades</th>
+                                <th>VWAP <span data-star ></span><br><small>(<span class="currency-holder">EUR</span>/MWh)</small></th>
+                                <th>VWAP Relative<br><small>(%)</small></th>
+                                <th class="bghspot-column">
+                                <span class="reference-price-text highlighted">Reference Price / BGHSPOTIndex</span><br>
+                                <small>(<span class="currency-holder">EUR</span>/MWh)</small>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <div class="tab-pane fade" id="content-chart">
+                    <div class="chart-container"><canvas id="market-data-chart"></canvas></div>
+                </div>
+                <div id="bottom-line-text" class="text-small font-italic font-weight-lighter text-muted"></div>
+            </div>
+        </div>
+        <div class="row" id="market-data-2">
+            <div class="col-12">
+                <div class="mt-4 mb-3">
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center mb-3">
+                        <h4 class="mb-2 mb-sm-0 text-nowrap">Settlement Prices</h4>
+                        <div class="w-100 w-sm-auto">
+                            <input class="form-control date-range-picker" id="period-picker-2" value="2026-12-23" style="min-width: 150px;">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-striped" id="table-settlement-price">
+                            <thead class="text-center">
+                                <tr>
+                                    <th class="align-middle">Contract</th>
+                                    <th class="text-nowrap">Settlement price<br><small>(EUR/MWh)</small></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div id="bottom-line-text" class="text-small font-italic font-weight-lighter text-muted mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="home-middle-section" class="container-fluid">
+    <div class="container">
+        <div class="row">
+            <div class="col text-right">
+                <div>
+                    <h1>BGH Services</h1>
+                    <p>A Market Segment consists of the tradable products, market zones, market procedures and the deadlines applicable to that segment.</p>
+                </div>
+            </div>
+            <div class="col text-left">
+                <div>
+                    <h1>Become A Member</h1>
+                    <p>Everything about becoming a member at the BGH Exchange Market</p>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col text-right ">
+                <div><a href="https://www.balkangashub.bg/en/products/rulebook" class="btn btn-primary">Learn More</a></div>
+            </div>
+            <div class="col text-left">
+                <div><a href="https://www.balkangashub.bg/en/membership/admission" class="btn btn-primary">Learn More</a></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="index-news" class="container bg-white rounded">
+
+    <h2><strong>News</strong></h2>
+<hr/>
+<ul class="list-unstyled news">
+    <li class="media">
+        <div class="date date-bg-light">
+            <div class="day">16</div>
+            <div class="month">D<span class="text-success">E</span><span class="text-danger">C</span></div>
+        </div>
+        <div class="media-body">
+            <h5><a class="text-muted" href="https://www.balkangashub.bg/en/news/143">ON 18 JANUARY 2027, AN AUCTION PROCEDURE FOR THE PURCHASE OF LIQUEFIED NATURAL GAS FOR THE TECHNOLOGICAL NEEDS OF BULGARTRANSGAZ EAD WILL BE HELD ON THE TRADING PLATFORM OF BALKAN GAS HUB EAD</a></h5>
+            <p>
+                We are pleased to inform you that on 18 January 2027 (Monday), from 09:00 to 12:00 Sofia time, an auction procedure for the purchase of liquefied natural gas for the technological needs of Bulgartransgaz EAD for 2027 will be held on the trading platform of Balkan Gas Hub EAD.
+                <a href="https://www.balkangashub.bg/en/news/143">more...</a>
+            </p>
+        </div>
+        <hr>
+    </li>
+    <li class="media">
+        <div class="date date-bg-dark">
+            <div class="day">10</div>
+            <div class="month">O<span class="text-success">C</span><span class="text-danger">T</span></div>
+        </div>
+        <div class="media-body">
+            <h5><a class="text-muted" href="https://www.balkangashub.bg/en/news/142">Balkan Gas Hub and KELER CCP Report Growing Activity and Trust in Bulgaria’s Gas Market</a></h5>
+            <p>
+                The companies marked the first successful year of their cooperation
+
+Growth in gas exchange membership, more than 45 million MWh traded on the spot and forward markets, and record daily trading volumes mark the development of Bulgaria’s organised natural gas market. The market continues to expand, with significant trading activity, increased participation in clearing, and new opportunities to manage price risk. Cooperation between Balkan Gas Hub EAD and KELER CCP has established a more transparent, liquid and reliable market environment, supporting Bulgaria’s positioning as a regional hub for natural gas trading. Representatives of the two companies highlighted these achievements at a working meeting, where they reviewed the benefits of their cooperation and outlined the next steps towards developing a competitive natural gas market in the region.
+                <a href="https://www.balkangashub.bg/en/news/142">more...</a>
+            </p>
+        </div>
+        <hr>
+    </li>
+    <li class="media">
+        <div class="date date-bg-light">
+            <div class="day">11</div>
+            <div class="month">J<span class="text-success">U</span><span class="text-danger">N</span></div>
+        </div>
+        <div class="media-body">
+            <h5><a class="text-muted" href="https://www.balkangashub.bg/en/news/141">AN AUCTION FOR THE PURCHASE AND SALE OF NATURAL GAS FOR TECHNOLOGICAL NEEDS BY BULGARTRANSGAZ EAD WILL BE HELD ON THE 15TH OF JUNE 2026 ON THE BALKAN GAS HUB EAD TRADING PLATFORM</a></h5>
+            <p>
+                We are pleased to inform you that on 15th of June 2026 (Monday), from 9:00 to 12:00 (Sofia), an auction for the purchase of natural gas for technological needs by Bulgartransgaz EAD will be held on the trading platform of Balkan Gas Hub EAD. A product with a delivery period from 17.06.2026 to 30.06.2026 (incl.)  and a delivery point Virtual Trading Point of Bulgartransgaz EAD (VTP Bulgaria) will be offered in the auction.
+                <a href="https://www.balkangashub.bg/en/news/141">more...</a>
+            </p>
+        </div>
+        <hr>
+    </li>
+    <li class="media">
+        <div class="date date-bg-dark">
+            <div class="day">20</div>
+            <div class="month">M<span class="text-success">A</span><span class="text-danger">Y</span></div>
+        </div>
+        <div class="media-body">
+            <h5><a class="text-muted" href="https://www.balkangashub.bg/en/news/140">AN AUCTION FOR THE PURCHASE AND SALE OF NATURAL GAS FOR TECHNOLOGICAL NEEDS BY BULGARTRANSGAZ EAD WILL BE HELD ON THE 22ND OF MAY 2026 ON THE BALKAN GAS HUB EAD TRADING PLATFORM</a></h5>
+            <p>
+                We are pleased to inform you that on 22nd of May 2026 (Friday), from 9:00 to 12:00 (Sofia), an auction for the purchase of natural gas for technological needs by Bulgartransgaz EAD will be held on the trading platform of Balkan Gas Hub EAD. A product with a delivery period from 27.05.2026 to 31.05.2026 (incl.)  and a delivery point Virtual Trading Point of Bulgartransgaz EAD (VTP Bulgaria) will be offered in the auction.
+                <a href="https://www.balkangashub.bg/en/news/140">more...</a>
+            </p>
+        </div>
+        <hr>
+    </li>
+    <li class="media">
+        <div class="date date-bg-light">
+            <div class="day">15</div>
+            <div class="month">M<span class="text-success">A</span><span class="text-danger">Y</span></div>
+        </div>
+        <div class="media-body">
+            <h5><a class="text-muted" href="https://www.balkangashub.bg/en/news/139">AN AUCTION FOR THE PURCHASE AND SALE OF NATURAL GAS FOR TECHNOLOGICAL NEEDS BY BULGARTRANSGAZ EAD WILL BE HELD ON THE 19TH OF MAY 2026 ON THE BALKAN GAS HUB EAD TRADING PLATFORM</a></h5>
+            <p>
+                We are pleased to inform you that on 19th of May 2026 (Tuesday), from 9:00 to 12:00 (Sofia), an auction for the purchase of natural gas for technological needs by Bulgartransgaz EAD will be held on the trading platform of Balkan Gas Hub EAD. A product with a delivery period from 21.05.2026 to 31.05.2026 (incl.)  and a delivery point Virtual Trading Point of Bulgartransgaz EAD (VTP Bulgaria) will be offered in the auction.
+                <a href="https://www.balkangashub.bg/en/news/139">more...</a>
+            </p>
+        </div>
+        <hr>
+    </li>
+</ul>
+</div>
+
+        </main>
+        <div class="footer container-fluid">
+    <div class="contain row justify-content-center">
+                                <div class="col">
+                <h1>About Us</h1>
+                <ul>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/management-statement">Management Statement</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/company">About The Company</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/ownership">Ownership</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/structure">Structure</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/monthly-reports">Monthly Reports</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/statements-and-reports">Financial Statements</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/links">Useful links</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/privacy">Data Protection</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/about-us/disclaimer">Conditions for use of the website</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/contacts">Contact Us</a></li>
+                                    </ul>
+            </div>
+                                            <div class="col">
+                <h1>Products And Services</h1>
+                <ul>
+                                        <li><a href="https://www.balkangashub.bg/en/products/balancing-actions">TSO Balancing actions</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/trading-calendars">Trading Calendars</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/short-term-products">Short-term Exchange Segment</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/long-term-products">Long-term Exchange Segment</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/lng-auction">LNG Auction Service</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/auction-settings">Auction Setting Service</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/trading-point-ugs-chiren">Trading point UGS Chiren</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/trading-point-igb-locational">Тrading point IGB Locational</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/trading-point-ip-stara-zagora">Тrading point IP Stara Zagora</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/trading-point-gis-galata">Тrading point GIS GALATA</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/rulebook">Rulebook</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/api-services">API Services</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/products/fees">Fees</a></li>
+                                    </ul>
+            </div>
+                                            <div class="col">
+                <h1>Membership</h1>
+                <ul>
+                                        <li><a href="https://www.balkangashub.bg/en/membership/admission">Registration Process</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/membership/members">Members</a></li>
+                                    </ul>
+            </div>
+                                                                                                                                                                                            <div class="col">
+                <h1>Clearing and Settlement</h1>
+                <ul>
+                                        <li><a href="https://www.balkangashub.bg/en/clearing-documents">Clearing Documents</a></li>
+                                        <li><a href="https://www.balkangashub.bg/en/clearing-selection-procedure">Clearing selection procedure</a></li>
+                                    </ul>
+            </div>
+                                                                            <div class="clearfix"></div>
+    </div>
+    <div class="footer-copyright text-center py-2" style="background: #2a475a;">© 2019 Copyright:
+        <a href="https://www.balkangashub.bg">Balkan Gas Hub</a>
+    </div>
+</div>
+    </div>
+
+    <script src="https://www.balkangashub.bg/js/alertify.min.js"></script>
+    <script src="https://www.balkangashub.bg/js/moment.min.js"></script>
+    <script src="/js/app.js?id=a49b6550310642e91057ca12c15642d0" ></script>
+    <script src="https://www.balkangashub.bg/js/bootstrap4-toggle.min.js"></script>
+
+    <script>
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+    </script>
+
+    
+<script src="https://www.balkangashub.bg/js/daterangepicker.js"></script>
+
+<script type="text/javascript">
+
+$('#period-picker-2').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    minYear: 2010,
+    maxYear: parseInt(moment().format('YYYY'),10),
+    locale: {
+        format: 'YYYY-MM-DD'
+    }
+});
+
+var settlementTable = $('#table-settlement-price').DataTable({
+    ajax: {
+      url: 'https://www.balkangashub.bg/ajax/settlementPriceData',
+      type: 'POST',
+      data: function (d) {
+        d.date = $('#period-picker-2').val();
+      }
+    },
+    columns: [
+      { data: 'product_name' },
+      { data: 'daily_settlement_price' }
+    ]
+});
+
+$('#period-picker-2').change(function(){
+    settlementTable.ajax.reload();
+});
+
+var start = moment().subtract(5, 'days');
+
+var bulHolidays = ["2026-12-24","2026-12-25","2026-12-28","2027-01-01","2027-03-03","2027-04-30","2027-05-03","2027-05-04","2027-05-06","2027-05-24","2027-09-06","2027-09-22","2027-12-24","2027-12-27","2027-12-28"];
+
+function nextBulWorkingDay() {
+    var day = moment().add(1, 'days');
+    const SUNDAY = 0;
+    const SATURDAY = 6;
+
+    while (true) {
+        var dayOfWeek = day.day();
+        var dateStr = day.format('YYYY-MM-DD');
+        if (dayOfWeek !== SUNDAY && dayOfWeek !== SATURDAY && bulHolidays.indexOf(dateStr) === -1) {
+            return day;
+        }
+        day = day.clone().add(1, 'days');
+    }
+}
+
+var end = nextBulWorkingDay();
+
+var periodPicker = $('#period-picker');
+var periodPickerPeriod = periodPicker.find('span');
+
+reports.url = "https://www.balkangashub.bg/ajax/spotMarketData";
+
+reports.currency = 'EUR';
+
+$('.currency-holder').text(reports.currency);
+
+reports.dataTableInit($('#table-trade-data'));
+
+reports.chartInit($('#market-data-chart'));
+
+periodPicker.daterangepicker({
+    startDate: start,
+    endDate: end,
+    showCustomRangeLabel: true,
+    ranges: {
+        'Tomorrow': [moment().subtract(-1, 'days'), moment().subtract(-1, 'days')],
+        'Today': [moment(), moment()],
+        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+        'Last 30 Days': [moment().subtract(30, 'days'), moment()],
+        'This Month': [moment().startOf('month'), moment().endOf('month')],
+        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+    }
+}, function(start, end, label) {
+    reports.period_picker_cb(periodPicker, start, end, label);
+});
+
+reports.period_picker_cb(periodPicker, start, end);
+
+$('#content-table').tab('show');
+
+$('a[data-market-type]').on('click', function() {
+    $('select[name=years]').removeClass('d-none');
+    $('a[data-market-type]').removeClass('active');
+
+    $(this).addClass('active');
+
+    reports.type = $(this).data('market-type');
+
+    reports.currency = 'EUR';
+
+    if (reports.type == 'WEEK') {
+        $('select[name=years]').show();
+        periodPicker.hide();
+        $('small[data-unit-volume]').html('(MWh)');
+        $('th[data-day]').html('Week');
+        reports.url = "https://www.balkangashub.bg/ajax/weeksMarketData";
+        $('#bottom-line-text').html("* Weekly deals data are published when there are more than 3 transactions for the respective period in view of keeping the confidentiality under the non-anonymous long-term segment deals and show information for all transactions, concluded or registered for transactions with an implementation period  of a week. In respect to the flexibility of deals with an implementation period of 7 days regarding quantity and price, including deals with negotiated price, determined by a formula or linked to a reference/hub price, the published data show the information on the transactions available at the date of their conclusion and/or registration.");
+        $('span[data-star]').html('');
+        $('.reference-price-text').html('Reference Price');
+    } else if(reports.type == 'MONTH' || reports.type == 'QUARTER') {
+        $('select[name=years]').show();
+        periodPicker.hide();
+        $('small[data-unit-volume]').html('(MWh)');
+        reports.url = reports.type == 'MONTH'
+            ? "https://www.balkangashub.bg/ajax/monthsMarketData"
+            : "https://www.balkangashub.bg/ajax/quartersMarketData";
+        $('#bottom-line-text').html("* Monthly deals data are published when there are more than 3 transactions for the respective period in view of keeping the confidentiality under the non-anonymous long-term segment deals and show information for all transactions, concluded or registered for transactions with an implementation period equal or greater than a calendar month, excluding transactions under the Gas Release Programme. In respect to the flexibility of deals with an implementation period over 30 days regarding quantity and price, including deals with negotiated price, determined by a formula or linked to a reference/hub price, the published data show the information on the transactions available at the date of their conclusion and/or registration.");
+        $('span[data-star]').html('*');
+        $('th[data-day]').html(reports.type == 'MONTH' ? 'Month' : 'Quarter');
+        $('.reference-price-text').html('Reference Price');
+    } else {
+        $('span[data-star]').html('');
+        $('#bottom-line-text').html("");
+        $('small[data-unit-volume]').html('(MWh/d)');
+        $('th[data-day]').html('Gas day');
+        reports.url = "https://www.balkangashub.bg/ajax/spotMarketData";
+        $('select[name=years]').hide();
+        periodPicker.show();
+        $('.reference-price-text').html('Reference Price / BGHSPOTIndex');
+    }
+
+    $('a[data-market-type]').addClass('disabled');
+
+    reports.getData(periodPicker, function(data) {
+        reports.renderTable(data);
+        reports.renderChart(data);
+        $('a[data-market-type]').removeClass('disabled');
+    });
+
+    return false;
+});
+
+$('select[name=years]').on('change', function() {
+    $('a[data-market-type]').addClass('disabled');
+
+    reports.getData(periodPicker, function(data) {
+        reports.renderTable(data);
+        reports.renderChart(data);
+    });
+
+    $('a[data-market-type]').removeClass('disabled');
+});
+
+</script>
+
+
+    <script>
+        const $dropdown = $(".dropdown");
+        const $dropdownToggle = $(".dropdown-toggle");
+        const $dropdownMenu = $(".dropdown-menu");
+        const showClass = "show";
+
+        $(window).on("load resize", function() {
+            if (this.matchMedia("(min-width: 768px)").matches) {
+              $dropdown.hover(
+                function() {
+                  const $this = $(this);
+                  $this.addClass(showClass);
+                  $this.find($dropdownToggle).attr("aria-expanded", "true");
+                  $this.find($dropdownMenu).addClass(showClass);
+                },
+                function() {
+                  const $this = $(this);
+                  $this.removeClass(showClass);
+                  $this.find($dropdownToggle).attr("aria-expanded", "false");
+                  $this.find($dropdownMenu).removeClass(showClass);
+                }
+              );
+            } else {
+                $dropdown.off("mouseenter mouseleave");
+            }
+        });
+
+        setTimeout(function() {
+            $(".js-cookie-consent").slideDown(500);
+        }, 1000);
+
+        
+            </script>
+
+</body>
+</html>
