@@ -95,7 +95,18 @@ def week_stats(days: list[str], bess_days: dict, mix_days: dict, eua: list, gas_
     return dict(price=price, battery=battery, generation=gen, co2=co2, gas=gas, spreads=spr)
 
 
+def _bg(s: str) -> str:
+    """Bulgarian decimal comma and dd.mm.yyyy dates in a generated sentence."""
+    import re
+    s = re.sub(r"(?<=\d)\.(?=\d)", ",", s)
+    return re.sub(r"(\d{4})-(\d{2})-(\d{2})", r"\3.\2.\1", s)
+
+
 def headlines(cur: dict, prev: dict) -> list[str]:
+    return [_bg(x) for x in _headlines(cur, prev)]
+
+
+def _headlines(cur: dict, prev: dict) -> list[str]:
     h = []
     p, pp = cur.get("price"), prev.get("price")
     if p and p.get("avg") is not None:
@@ -107,7 +118,7 @@ def headlines(cur: dict, prev: dict) -> list[str]:
     if g:
         top = max(g["mix"], key=lambda x: x["share"])
         h.append(f"Най-голям дял в производството: {top['label']} {top['share']:.0f} %. ВЕИ (ВЕЦ, слънце, вятър): {g['res_share']:.0f} %"
-                 + (f", {'+' if g['res_share'] - gp['res_share'] >= 0 else ''}{g['res_share'] - gp['res_share']:.1f} п.п." if gp else "") + ".")
+                 + (f" ({'+' if g['res_share'] - gp['res_share'] >= 0 else ''}{g['res_share'] - gp['res_share']:.1f} п.п.)" if gp else "") + ".")
     bt = cur.get("battery")
     if bt:
         h.append(f"Батерия 1 MW / 2 MWh би изкарала {bt['rev1']:.0f} € за седмицата (сценарий, 1 цикъл/ден).")
