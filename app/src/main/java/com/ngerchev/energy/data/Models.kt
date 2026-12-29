@@ -52,6 +52,8 @@ data class MarketData(
     val arbitrage: com.ngerchev.energy.logic.Arbitrage? = null,
     /** Every energy object from OpenStreetMap (feed/infra.json). */
     val infra: com.ngerchev.energy.logic.Infra? = null,
+    /** EUA auction price and clean spreads (feed/carbon.json). */
+    val carbon: com.ngerchev.energy.logic.Carbon? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

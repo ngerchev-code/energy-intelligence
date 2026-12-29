@@ -46,6 +46,7 @@ enum class Screen(val title: String, val short: String) {
     PROFILE("Професионален профил", "Профил"),
     BUSINESS("Енергиен бизнес · суровини и сделки", "Бизнес"),
     SHIPS("Танкери и LNG кораби", "Кораби"),
+    CARBON("CO₂ и спредове на централите", "CO₂"),
     MARKET("Енергиен пазар", "Пазар"),
     EUROPE("Европа и Балкани", "Европа"),
     PRODUCTION("Производство", "Производство"),
@@ -74,7 +75,7 @@ private val GROUPS = listOf(
         Screen.POWERMAP to "MAP", Screen.PRODUCTION to "PWR", Screen.MIX30 to "MIX", Screen.TRADE to "GRID")),
     SectionGroup("Море и кораби", "танкери · LNG · пристанища", Color(0xFF3DB8FF), 1, listOf(Screen.SHIPS to "SEA")),
     SectionGroup("Пазари и цени", "ток · газ · горива · суровини", Color(0xFFFFC247), 1, listOf(
-        Screen.BUSINESS to "CMD", Screen.MARKET to "DAM", Screen.EUROPE to "EU")),
+        Screen.BUSINESS to "CMD", Screen.CARBON to "CO₂", Screen.MARKET to "DAM", Screen.EUROPE to "EU")),
     SectionGroup("Батерии и инвестиции", "BESS · PV+BESS · проекти", Color(0xFFB388FF), 1, listOf(
         Screen.ARB to "BAT", Screen.BESS to "BESS", Screen.PVBESS to "PV", Screen.LAB to "LAB", Screen.RADAR to "RDR")),
     SectionGroup("Стратегия и кариера", "план · профил · форуми", Color(0xFFFF6E9C), 0, listOf(
@@ -145,6 +146,7 @@ private val MORE_SUB = mapOf(
     Screen.SHIPS to "жива карта на корабите на цял екран",
     Screen.BUSINESS to "петрол · горива BG · газова борса · въглища · метали",
     Screen.ARB to "колко изкарва батерия 1 MW / 2 MWh всеки ден",
+    Screen.CARBON to "квоти EU ETS · газова и лигнитна централа",
 )
 
 @Composable
