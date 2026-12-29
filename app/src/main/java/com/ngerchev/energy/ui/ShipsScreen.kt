@@ -49,7 +49,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -204,7 +203,7 @@ private fun ShipMap(coast: List<List<Pair<Double, Double>>>, ships: List<Ship>, 
                 val x = p.x(lon) * scale + off.x; val y = p.y(lat) * scale + off.y
                 if (x in -20f..size.width + 20f && y in -20f..size.height + 20f) {
                     drawCircle(muted, 2.5f, Offset(x, y))
-                    drawText(measurer, name, Offset(x + 5f, y - 14f), labelStyle)
+                    mapText(measurer, name, Offset(x + 5f, y - 14f), labelStyle)
                 }
             }
         }

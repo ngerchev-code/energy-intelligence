@@ -54,7 +54,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -125,6 +124,8 @@ fun PowerMapScreen(data: MarketData, padding: PaddingValues) {
                 }
                 Spacer(Modifier.height(8.dp))
                 PowerCanvas(plants, flows, selected, Modifier.fillMaxWidth().aspectRatio(1.35f)) { selected = it }
+                Text("Два пръста – увеличение (от ×2,5 се виждат блоковете) · докосни централа – подробности", color = EColors.Muted,
+                    fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 4.dp))
                 Timeline(times, idx, playing, { idx = it; playing = false }) { playing = !playing }
                 Legend()
             }
@@ -256,12 +257,13 @@ private fun PowerCanvas(plants: List<PlantNow>, flows: Map<String, Double>, sele
     val bgFill = EColors.Track; val other = EColors.Tile; val line = EColors.Line; val text = EColors.Text; val muted = EColors.Muted
     val small = TextStyle(color = text, fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
     val tiny = TextStyle(color = muted, fontSize = 9.sp, fontFamily = Body)
+    val unitOn = TextStyle(color = EColors.Lime, fontSize = 9.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
     val maxMw = (plants.maxOfOrNull { it.mw } ?: 1.0).coerceAtLeast(500.0)
     Box(modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp)).background(EColors.Bg).clipToBounds()) {
         Canvas(Modifier.fillMaxSize()
             .pointerInput(Unit) {
                 detectTransformGestures { c, pan, zoom, _ ->
-                    val ns = (scale * zoom).coerceIn(1f, 6f); off = (off - c) * (ns / scale) + c + pan; scale = ns
+                    val ns = (scale * zoom).coerceIn(1f, 8f); off = (off - c) * (ns / scale) + c + pan; scale = ns
                 }
             }
             .pointerInput(plants) {
@@ -300,14 +302,21 @@ private fun PowerCanvas(plants: List<PlantNow>, flows: Map<String, Double>, sele
             // labels in screen space
             plants.forEach { pl ->
                 val x = p.x(pl.plant.lon) * scale + off.x; val y = p.y(pl.plant.lat) * scale + off.y
-                if (pl.mw > 1 || scale > 2f) drawText(measurer, "${fmt0(pl.mw)} MW", Offset(x + 8f, y - 6f), small)
-                if (scale > 1.8f) drawText(measurer, pl.plant.name, Offset(x + 8f, y + 8f), tiny)
+                if (pl.mw > 1 || scale > 2f) mapText(measurer, "${fmt0(pl.mw)} MW", Offset(x + 8f, y - 6f), small)
+                if (scale > 1.8f) mapText(measurer, pl.plant.name, Offset(x + 8f, y + 8f), tiny)
+                if (scale >= 2.5f) {  // zoomed in: every unit of the plant with its output
+                    pl.units.forEachIndexed { k, (n, v) ->
+                        val on = (v ?: 0.0) > 1.0
+                        mapText(measurer, "${com.ngerchev.energy.logic.PowerStats.unitLabel(n)}  ${if (on) fmt0(v!!) + " MW" else "спрян"}",
+                            Offset(x + 8f, y + 22f + k * 13f), if (on) unitOn else tiny, 260f)
+                    }
+                }
             }
             flows.forEach { (k, v) ->
                 val a = PowerMap.NEIGHBOUR_ANCHORS[k] ?: return@forEach
                 val x = p.x(a.second) * scale + off.x; val y = p.y(a.first) * scale + off.y
                 val imp = v >= 0
-                drawText(measurer, "${PowerMap.NEIGHBOUR_NAMES[k] ?: k}\n${if (imp) "▶ внос" else "◀ износ"} ${fmt0(kotlin.math.abs(v))} MW",
+                mapText(measurer, "${PowerMap.NEIGHBOUR_NAMES[k] ?: k}\n${if (imp) "▶ внос" else "◀ износ"} ${fmt0(kotlin.math.abs(v))} MW",
                     Offset(x - 40f, y - 14f), TextStyle(color = if (imp) Color(0xFF8EC5FF) else Color(0xFFC6F432), fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold))
             }
         }
