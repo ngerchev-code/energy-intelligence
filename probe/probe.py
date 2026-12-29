@@ -12,8 +12,8 @@ for u in ["https://www.eex.com/en/market-data/environmentals/eu-ets-auctions",
     s,b=get(u); t=b.decode("utf8","ignore")
     links=sorted(set(re.findall(r'href="([^"]+\.(?:xlsx|xls|csv|zip))"',t)))
     log.append({"u":u,"s":s,"n":len(b),"links":links})
-for l in log:
-    for x in l["links"]:
+for l in list(log):
+    for x in l.get("links",[]):
         if "uction" in x and ("2026" in x or "2025" in x):
             u = x if x.startswith("http") else "https://www.eex.com"+x
             s,b=get(u); log.append({"dl":u,"s":s,"n":len(b)})
