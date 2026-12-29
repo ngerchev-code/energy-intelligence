@@ -50,6 +50,8 @@ data class MarketData(
     val ships: com.ngerchev.energy.logic.Ships? = null,
     /** Daily BESS day-ahead arbitrage scenario (feed/bess.json). */
     val arbitrage: com.ngerchev.energy.logic.Arbitrage? = null,
+    /** Every energy object from OpenStreetMap (feed/infra.json). */
+    val infra: com.ngerchev.energy.logic.Infra? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

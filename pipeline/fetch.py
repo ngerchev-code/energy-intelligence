@@ -38,6 +38,7 @@ import tutorial  # noqa: E402
 import mix30  # noqa: E402
 import commodities  # noqa: E402
 import bess  # noqa: E402
+import infra  # noqa: E402
 import ships  # noqa: E402
 import strategy  # noqa: E402
 
@@ -1007,6 +1008,13 @@ def main():
                 json.dump(bs, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         log(f"bess failed: {e}")
+    try:  # every energy object from OpenStreetMap, once a day
+        inf = infra.build(load_prev("infra.json"), NOW, log=log)
+        if inf:
+            with open(f"{OUT}/infra.json", "w", encoding="utf-8") as f:
+                json.dump(inf, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"infra failed: {e}")
     try:  # energy business: fuels, oil, gas, coal, metals, BG gas exchange; must never break the feed
         com = commodities.build(load_prev("commodities.json"), NOW, log=log)
         if com["sections"]:
