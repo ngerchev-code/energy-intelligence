@@ -148,6 +148,7 @@ private fun App(vm: MainViewModel) {
                         Screen.EUROPE -> EuropeScreen(data, pad)
                         Screen.PRODUCTION -> GridScreen(data, pad)
                         Screen.TRADE -> TradeScreen(data, pad)
+                        Screen.POWERMAP -> com.ngerchev.energy.ui.PowerMapScreen(data, pad)
                         Screen.ARB -> com.ngerchev.energy.ui.ArbScreen(data.arbitrage, pad)
                         Screen.BESS -> BessScreen(data, bess, vm::updateBess, pad)
                         Screen.PVBESS -> PvBessScreen(data, vm.pvBess.collectAsStateWithLifecycle().value, { vm.pvBess.value = it },

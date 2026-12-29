@@ -133,6 +133,7 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
         if (feed != null && feed.entsoeActive) item { UnitsTile(feed, balance?.time) }
         item { BusinessTile(data.commodities) { go(Screen.BUSINESS) } }
         item { ArbTile(data.arbitrage) { go(Screen.ARB) } }
+        item { MapTile(data) { go(Screen.POWERMAP) } }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
                 Text("Strategic Command Center →", color = EColors.OnSand, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -426,5 +427,22 @@ private fun ArbTile(a: com.ngerchev.energy.logic.Arbitrage?, open: () -> Unit) {
         }
         Text("Зареждане ${last.charge ?: "—"} · разреждане ${last.discharge ?: "—"} →", color = EColors.Muted,
             fontSize = 11.sp, fontFamily = Body, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+
+/** Opens the live power map: the largest plant now and the total of the big plants. */
+@Composable
+private fun MapTile(data: MarketData, open: () -> Unit) {
+    val units = data.feed?.units.orEmpty()
+    val t = com.ngerchev.energy.logic.PowerMap.timeline(units).lastOrNull() ?: return
+    val plants = com.ngerchev.energy.logic.PowerMap.at(units, t)
+    Tile(modifier = Modifier.clickable(role = Role.Button, onClick = open)) {
+        SectionTitle("Карта на производството", "централи и обмен по граници · последни 24 ч.")
+        StatRow {
+            Stat("Големи централи", fmt0(plants.sumOf { it.mw }), "MW", EColors.OnLime, EColors.Lime)
+            Stat("Работят", "${plants.count { it.mw > 1 }}", "от ${plants.size}")
+        }
+        Text("Отвори картата →", color = EColors.Muted, fontSize = 11.sp, fontFamily = Body, modifier = Modifier.padding(top = 8.dp))
     }
 }

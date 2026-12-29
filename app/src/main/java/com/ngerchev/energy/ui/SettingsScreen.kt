@@ -44,6 +44,7 @@ enum class Screen(val title: String, val short: String) {
     EUROPE("Европа и Балкани", "Европа"),
     PRODUCTION("Производство", "Производство"),
     TRADE("Пренос и търговия", "Пренос"),
+    POWERMAP("Карта на производството", "Карта"),
     ARB("Батерия · приход по дни", "Приход"),
     BESS("BESS анализатор", "BESS"),
     PVBESS("PV + BESS инвестиция", "PV+BESS"),
@@ -68,7 +69,7 @@ fun MoreScreen(padding: PaddingValues, go: (Screen) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         items(list) { s ->
-            val accent = s == Screen.ARB || s == Screen.BUSINESS || s == Screen.COMMAND || s == Screen.VISION || s == Screen.KNOWLEDGE || s == Screen.TUTORIAL
+            val accent = s == Screen.POWERMAP || s == Screen.ARB || s == Screen.BUSINESS || s == Screen.COMMAND || s == Screen.VISION || s == Screen.KNOWLEDGE || s == Screen.TUTORIAL
             Column(Modifier.clip(RoundedCornerShape(24.dp)).background(if (accent) EColors.Lime else EColors.Tile)
                 .clickable(role = Role.Button) { go(s) }.padding(16.dp)) {
                 Text("%02d".format(s.ordinal + 1), color = if (accent) EColors.OnLime else EColors.Muted,
