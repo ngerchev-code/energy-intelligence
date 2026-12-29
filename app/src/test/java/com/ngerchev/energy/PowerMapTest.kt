@@ -45,3 +45,29 @@ class PowerMapTest {
         assertEquals(3, r[0].second.size)
     }
 }
+
+class PowerStatsTest {
+    private val t0 = ZonedDateTime.parse("2026-12-28T19:00Z")
+    private val t1 = ZonedDateTime.parse("2026-12-28T19:15Z")
+    private val t2 = ZonedDateTime.parse("2026-12-28T19:30Z")
+    private fun u(name: String, inst: Double?, vararg v: Double) =
+        GenUnit(name, name, "x", inst, v.mapIndexed { i, x -> TimePoint(listOf(t0, t1, t2)[i], x) })
+
+    @Test
+    fun eventsEnergyReferenceLabels() {
+        val a = u("TPP_MI2_G7", null, 0.0, 150.0, 160.0)
+        val b = u("TPP_MI2_G8", 210.0, 200.0, 0.0, 0.0)
+        val ev = com.ngerchev.energy.logic.PowerStats.events(listOf(a, b))
+        assertEquals(2, ev.size)
+        assertTrue(ev.any { it.unit == "TPP_MI2_G7" && it.start && it.time == t1 })
+        assertTrue(ev.any { it.unit == "TPP_MI2_G8" && !it.start && it.mw == 200.0 })
+        assertEquals((0.0 + 150.0) * 0.25, com.ngerchev.energy.logic.PowerStats.energyMwh(a), 1e-9)
+        assertEquals(160.0 to false, com.ngerchev.energy.logic.PowerStats.reference(a))
+        assertEquals(210.0 to true, com.ngerchev.energy.logic.PowerStats.reference(b))
+        assertEquals("Бл. 6", com.ngerchev.energy.logic.PowerStats.unitLabel("TPP_MI2_G6"))
+        assertEquals("Бл. 10", com.ngerchev.energy.logic.PowerStats.unitLabel("NPP KZL G10"))
+        assertEquals("ХА 2", com.ngerchev.energy.logic.PowerStats.unitLabel("PSHPP_CHAIRA_GP2"))
+        val st = com.ngerchev.energy.logic.PowerStats.stack(listOf(a, b), listOf(t0, t1, t2))
+        assertEquals(listOf(200.0, 150.0, 160.0), st.single().second)
+    }
+}

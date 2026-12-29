@@ -130,6 +130,7 @@ fun PowerMapScreen(data: MarketData, padding: PaddingValues) {
             }
         }
         plants.firstOrNull { it.plant.key == selected }?.let { p -> item { PlantCard(p, units, times, idx) } }
+        item { UnitsAnalysis(units, times, idx) { idx = it; playing = false } }
         item {
             Tile(padding = 12.dp) {
                 SectionTitle("Централи в момента", HHMM.format(t))

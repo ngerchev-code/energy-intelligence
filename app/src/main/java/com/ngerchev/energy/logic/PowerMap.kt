@@ -67,3 +67,43 @@ object PowerMap {
         parts[0] to parts.drop(1).mapNotNull { p -> p.split(',').takeIf { it.size == 2 }?.let { (a, b) -> (a.toDoubleOrNull() ?: return@let null) to (b.toDoubleOrNull() ?: return@let null) } }
     }.toList()
 }
+
+/** A start or stop of a unit within the period (crossing 1 MW between two consecutive points). */
+data class UnitEvent(val time: ZonedDateTime, val unit: String, val plant: Plant?, val start: Boolean, val mw: Double)
+
+object PowerStats {
+    /** Reference for the bar: installed capacity when published, otherwise the unit's maximum in the period. */
+    fun reference(u: GenUnit): Pair<Double, Boolean> =
+        u.installed?.takeIf { it > 0 }?.let { it to true } ?: ((u.points.maxOfOrNull { it.value } ?: 0.0) to false)
+
+    /** Output of every plant at every time of the timeline (for a stacked chart). */
+    fun stack(units: List<GenUnit>, times: List<ZonedDateTime>): List<Pair<Plant, List<Double>>> {
+        val byPlant = units.mapNotNull { u -> PowerMap.plantOf(u.name)?.let { it to u } }.groupBy({ it.first }, { it.second })
+        return byPlant.map { (p, us) -> p to times.map { t -> us.sumOf { PowerMap.valueAt(it.points, t) ?: 0.0 } } }
+            .sortedByDescending { it.second.average() }
+    }
+
+    /** Energy over the period in MWh (trapezoid-free: each point holds until the next one). */
+    fun energyMwh(u: GenUnit): Double {
+        val p = u.points.sortedBy { it.time }
+        return p.zipWithNext { a, b -> a.value * java.time.Duration.between(a.time, b.time).toMinutes() / 60.0 }.sum()
+    }
+
+    /** Starts and stops in the period, newest first. */
+    fun events(units: List<GenUnit>): List<UnitEvent> = units.flatMap { u ->
+        val p = u.points.sortedBy { it.time }
+        p.zipWithNext().mapNotNull { (a, b) ->
+            when {
+                a.value <= 1.0 && b.value > 1.0 -> UnitEvent(b.time, u.name, PowerMap.plantOf(u.name), true, b.value)
+                a.value > 1.0 && b.value <= 1.0 -> UnitEvent(b.time, u.name, PowerMap.plantOf(u.name), false, a.value)
+                else -> null
+            }
+        }
+    }.sortedByDescending { it.time }
+
+    /** Readable unit name: "TPP_MI2_G6" -> "Бл. 6", "NPP KZL G10" -> "Бл. 10", "PSHPP_CHAIRA_GP2" -> "ХА 2". */
+    fun unitLabel(name: String): String {
+        val m = Regex("""(GP|G)\s*_?(\d+)$""", RegexOption.IGNORE_CASE).find(name.trim()) ?: return name
+        return (if (m.groupValues[1].equals("GP", true)) "ХА " else "Бл. ") + m.groupValues[2]
+    }
+}
