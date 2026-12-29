@@ -1,0 +1,26 @@
+[
+ {
+  "u": "https://www.eex.com/fileadmin/EEX/Downloads/Markets/Environmentals/EUA_Emission_Spot_Primary_Market_Auction_Report/emission-spot-primary-market-auction-report-2026-data.xlsx",
+  "s": "HTTP Error 404: Not Found",
+  "n": 0
+ },
+ {
+  "u": "https://www.eex.com/fileadmin/EEX/Downloads/Markets/Environmentals/EUA_Emission_Spot_Primary_Market_Auction_Report/Archive_Reports/emission-spot-primary-market-auction-report-2026-data.xlsx",
+  "s": "HTTP Error 404: Not Found",
+  "n": 0
+ },
+ {
+  "u": "https://www.eex.com/fileadmin/EEX/Downloads/EUA_Emission_Spot_Primary_Market_Auction_Report/emission-spot-primary-market-auction-report-2026-data.xlsx",
+  "s": "HTTP Error 404: Not Found",
+  "n": 0
+ },
+ {
+  "u": "https://public.eex-group.com/eex/eua-auction-report/emission-spot-primary-market-auction-report-2026-data.xlsx",
+  "s": 200,
+  "n": 87429
+ },
+ {
+  "hits": [],
+  "xhr": []
+ }
+]
