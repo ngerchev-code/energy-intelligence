@@ -1,26 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Half-circle gauge with a needle: the "dispatch board" identity. Kept inside the 66dp safe zone. -->
+<!-- Energy ring (¾ gauge) with a lime lightning bolt and an amber signal dot. Inside the 66dp safe zone. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:pathData="M30,66 A24,24 0 0 1 78,66"
-        android:strokeColor="#24382E"
-        android:strokeWidth="9"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M30,66 A24,24 0 0 1 71,49"
-        android:strokeColor="#C6F432"
-        android:strokeWidth="9"
-        android:strokeLineCap="round" />
-    <path
-        android:pathData="M54,66 L69,52"
-        android:strokeColor="#F2E9DC"
-        android:strokeWidth="4.5"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="#F2E9DC"
-        android:pathData="M54,66m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M54,54m-27,0a27,27 0 1,0 54,0a27,27 0 1,0 -54,0"
+        android:strokeColor="#33FFFFFF" android:strokeWidth="5" />
+    <path android:pathData="M34.9,73.1 A27,27 0 1,1 79.6,62.5"
+        android:strokeColor="#FFF4F9FB" android:strokeWidth="5" android:strokeLineCap="round" />
+    <path android:fillColor="#FFFFC247"
+        android:pathData="M79.6,62.5m-5,0a5,5 0 1,0 10,0a5,5 0 1,0 -10,0" />
+    <path android:fillColor="#FFC6F432"
+        android:pathData="M58,31 L41,57 L52,57 L48,77 L66,49 L55,49 Z" />
 </vector>
