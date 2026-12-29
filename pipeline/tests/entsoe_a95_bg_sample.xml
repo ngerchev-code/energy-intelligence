@@ -1,0 +1,748 @@
+<Configuration_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-6:configurationdocument:3:2">
+    <mRID>f4d839bc7a874a939abca90c1052bdbc</mRID>
+    <type>A95</type>
+    <process.processType>A39</process.processType>
+    <sender_MarketParticipant.mRID codingScheme="A01">10X1001A1001A450</sender_MarketParticipant.mRID>
+    <sender_MarketParticipant.marketRole.type>A32</sender_MarketParticipant.marketRole.type>
+    <receiver_MarketParticipant.mRID codingScheme="A01">10X1001A1001A450</receiver_MarketParticipant.mRID>
+    <receiver_MarketParticipant.marketRole.type>A32</receiver_MarketParticipant.marketRole.type>
+    <createdDateTime>2026-12-29T20:55:47Z</createdDateTime>
+    <TimeSeries>
+        <mRID>1eea1bbcce39483c</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100005S</mRID>
+            <name>CHP_REPUBLIKA_PK</name>
+            <location.name>Pernik</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">105</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b2b1992936b04270</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100022S</mRID>
+            <name>CHP_SVILOZA</name>
+            <location.name>Svishtov</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">120</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>6b202efad4234504</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100023Q</mRID>
+            <name>CHP_RUSE</name>
+            <location.name>Ruse</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">180</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>ada7d42ecef8419b</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100026K</mRID>
+            <name>CHP_DEVEN</name>
+            <location.name>Devnja</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">132</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>39e42d8242484c88</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100050N</mRID>
+            <name>CHP_EVN_PLOVDIV</name>
+            <location.name>Plovdiv</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">105</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>4b6c3774124641ce</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100063E</mRID>
+            <name>TPP_MI3</name>
+            <location.name>Galabovo</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">908</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100037F</mRID>
+                <name>TPP_MI3_G1</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>TPP_MI3</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100038D</mRID>
+                <name>TPP_MI3_G2</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>TPP_MI3</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100039B</mRID>
+                <name>TPP_MI3_G3</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>TPP_MI3</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100040Q</mRID>
+                <name>TPP_MI3_G4</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>TPP_MI3</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>593e09bbcf2c4392</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100070H</mRID>
+            <name>PSHPP_BELMEKEN</name>
+            <location.name>Sestrimo</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">375</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>bcfac032b4b7426a</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100071F</mRID>
+            <name>HPP_SESTRIMO</name>
+            <location.name>Sestrimo</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">240</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100366X</mRID>
+                <name>HPP_SESTRIMO_G1</name>
+                <nominalP unit="MAW">120</nominalP>
+                <generatingUnit_Location.name>HPP_SESTRIMO</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B12</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100367V</mRID>
+                <name>HPP_SESTRIMO_G2</name>
+                <nominalP unit="MAW">120</nominalP>
+                <generatingUnit_Location.name>HPP_SESTRIMO</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B12</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>751dc48a52c24fe3</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100072D</mRID>
+            <name>HPP_MOMINA_KLISU</name>
+            <location.name>Momina klisura</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">120</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>5d95146b5d894749</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100088Z</mRID>
+            <name>TEC_MARITSA_3_AD</name>
+            <location.name>Dimitrovgrad</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">120</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W0011001000498</mRID>
+                <name>TPP_MARITSA_3_G1</name>
+                <nominalP unit="MAW">120</nominalP>
+                <generatingUnit_Location.name>TEC_MARITSA_3_AD</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>eff323b23fee4a38</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100089X</mRID>
+            <name>TOPLO_RUSE</name>
+            <location.name>Ruse</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B05</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">110</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100024O</mRID>
+                <name>TPP_RUSE_G4</name>
+                <nominalP unit="MAW">110</nominalP>
+                <generatingUnit_Location.name>TOPLO_RUSE</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B05</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b0485d10678f4c7a</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100115L</mRID>
+            <name>WPP_SVETI_NIKOLA</name>
+            <location.name>Balgarevo</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B19</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">156</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>b0b52c5f30c04028</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100153D</mRID>
+            <name>TPP_MI_2</name>
+            <location.name>Stara zagora</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">1604</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100041O</mRID>
+                <name>TPP_MI2_G1</name>
+                <nominalP unit="MAW">177</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100042M</mRID>
+                <name>TPP_MI2_G2</name>
+                <nominalP unit="MAW">165</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100043K</mRID>
+                <name>TPP_MI2_G3</name>
+                <nominalP unit="MAW">177</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100044I</mRID>
+                <name>TPP_MI2_G4</name>
+                <nominalP unit="MAW">177</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100045G</mRID>
+                <name>TPP_MI2_G5</name>
+                <nominalP unit="MAW">230</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100046E</mRID>
+                <name>TPP_MI2_G6</name>
+                <nominalP unit="MAW">230</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100047C</mRID>
+                <name>TPP_MI2_G7</name>
+                <nominalP unit="MAW">218</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100048A</mRID>
+                <name>TPP_MI2_G8</name>
+                <nominalP unit="MAW">230</nominalP>
+                <generatingUnit_Location.name>TPP_MI_2</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c8d3200a84b74df0</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2014-11-12</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100217D</mRID>
+            <name>NPP_KOZLODUY</name>
+            <location.name>Kozloduy</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B14</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">2080</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100016N</mRID>
+                <name>NPP KZL G9</name>
+                <nominalP unit="MAW">1040</nominalP>
+                <generatingUnit_Location.name>NPP Kozloduy</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B14</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100017L</mRID>
+                <name>NPP KZL G10</name>
+                <nominalP unit="MAW">1040</nominalP>
+                <generatingUnit_Location.name>NPP Kozloduy</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B14</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>a738ed3f5701403c</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100218B</mRID>
+            <name>TEC_BOBOVDOL_EAD</name>
+            <location.name>Bobov dol</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">570</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100007O</mRID>
+                <name>TPP_BOBOV_DOL_G1</name>
+                <nominalP unit="MAW">190</nominalP>
+                <generatingUnit_Location.name>TEC_BOBOVDOL_EAD</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100008M</mRID>
+                <name>TPP_BOBOV_DOL_G2</name>
+                <nominalP unit="MAW">190</nominalP>
+                <generatingUnit_Location.name>TEC_BOBOVDOL_EAD</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100009K</mRID>
+                <name>TPP_BOBOV_DOL_G3</name>
+                <nominalP unit="MAW">190</nominalP>
+                <generatingUnit_Location.name>TEC_BOBOVDOL_EAD</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>f8b3340ed5b94880</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100233F</mRID>
+            <name>CHP_BRIKEL_1</name>
+            <location.name>Galabovo</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">200</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>c2c635c5bca54f49</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2014-11-12</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W001100100294W</mRID>
+            <name>AES_MI1</name>
+            <location.name>locName</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B02</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">686</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W0011001000935</mRID>
+                <name>TPP_GALABOVO_G1</name>
+                <nominalP unit="MAW">343</nominalP>
+                <generatingUnit_Location.name>AES_MI1</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W0011001000943</mRID>
+                <name>TPP_GALABOVO_G2</name>
+                <nominalP unit="MAW">343</nominalP>
+                <generatingUnit_Location.name>AES_MI1</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B02</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>89ac6a36bc3041b3</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001000676</mRID>
+            <name>CHP_LUKOIL_NEFTO</name>
+            <location.name>Burgas</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">257</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>566853cc7eb947ad</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001000692</mRID>
+            <name>PSHPP_CHAIRA_GEN</name>
+            <location.name>Sestrimo</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B10</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">864</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W0011001000951</mRID>
+                <name>PSHPP_CHAIRA_GP1</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>PSHPP_CHAIRA_GEN</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B10</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100097Y</mRID>
+                <name>PSHPP_CHAIRA_GP2</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>PSHPP_CHAIRA_GEN</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B10</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100098W</mRID>
+                <name>PSHPP_CHAIRA_GP3</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>PSHPP_CHAIRA_GEN</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B10</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100099U</mRID>
+                <name>PSHPP_CHAIRA_GP4</name>
+                <nominalP unit="MAW">227</nominalP>
+                <generatingUnit_Location.name>PSHPP_CHAIRA_GEN</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B10</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>850d8e0aaad8495e</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001000749</mRID>
+            <name>HPP_PESHTERA</name>
+            <location.name>Peshtera</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">135</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>88b3653b6f7e4fa7</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001000781</mRID>
+            <name>PSHPP_ORFEUS_GEN</name>
+            <location.name>Krichim</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">160</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>1e3f3525f6a74cc0</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001000838</mRID>
+            <name>HPP_KARDZHALI</name>
+            <location.name>Kardzhali</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">110</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>4b5fc15500744874</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001000854</mRID>
+            <name>HPP_IVAILOVGRAD</name>
+            <location.name>Ivailovgrad</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B12</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">220</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">114</nominalIP_PowerSystemResources.nominalP>
+        </MktPSRType>
+    </TimeSeries>
+    <TimeSeries>
+        <mRID>d7b2743dacdd403c</mRID>
+        <businessType>B11</businessType>
+        <implementation_DateAndOrTime.date>2013-12-01</implementation_DateAndOrTime.date>
+        <biddingZone_Domain.mRID codingScheme="A01">10YCA-BULGARIA-R</biddingZone_Domain.mRID>
+        <RegisteredResource>
+            <mRID codingScheme="A01">32W0011001002199</mRID>
+            <name>TPP_VARNA_BG</name>
+            <location.name>Varna</location.name>
+        </RegisteredResource>
+        <ControlArea_Domain>
+            <mRID codingScheme="A01">10YCA-BULGARIA-R</mRID>
+        </ControlArea_Domain>
+        <Provider_MarketParticipant>
+            <mRID codingScheme="A01">10XBG-ESO------A</mRID>
+        </Provider_MarketParticipant>
+        <MktPSRType>
+            <psrType>B04</psrType>
+            <production_PowerSystemResources.highVoltageLimit unit="KVT">400</production_PowerSystemResources.highVoltageLimit>
+            <nominalIP_PowerSystemResources.nominalP unit="MAW">420</nominalIP_PowerSystemResources.nominalP>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100030T</mRID>
+                <name>TPP VARNA G4</name>
+                <nominalP unit="MAW">210</nominalP>
+                <generatingUnit_Location.name>TPP_VARNA_BG</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B04</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100031R</mRID>
+                <name>TPP VARNA G5</name>
+                <nominalP unit="MAW">210</nominalP>
+                <generatingUnit_Location.name>TPP_VARNA_BG</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B04</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+            <GeneratingUnit_PowerSystemResources>
+                <mRID codingScheme="A01">32W001100100032P</mRID>
+                <name>TPP VARNA G6</name>
+                <nominalP unit="MAW">210</nominalP>
+                <generatingUnit_Location.name>TPP_VARNA_BG</generatingUnit_Location.name>
+                <generatingUnit_PSRType.psrType>B04</generatingUnit_PSRType.psrType>
+            </GeneratingUnit_PowerSystemResources>
+        </MktPSRType>
+    </TimeSeries>
+</Configuration_MarketDocument>
