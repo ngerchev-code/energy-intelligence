@@ -45,11 +45,11 @@ class AlertStore(context: Context) {
         get() = AlertSettings(
             p.getBoolean("neg", true), p.getBoolean("bat", true), p.getFloat("bat_eur", 250f).toDouble(),
             p.getBoolean("peak", true), p.getFloat("peak_eur", 300f).toDouble(),
-            p.getBoolean("co2", true), p.getFloat("co2_pct", 5f).toDouble(), p.getBoolean("gas", true), p.getFloat("gas_pct", 8f).toDouble())
+            p.getBoolean("co2", true), p.getFloat("co2_pct", 5f).toDouble(), p.getBoolean("gas", true), p.getFloat("gas_pct", 8f).toDouble(), p.getBoolean("weekly", true))
         set(s) {
             p.edit().putBoolean("neg", s.negative).putBoolean("bat", s.battery).putFloat("bat_eur", s.batteryEur.toFloat())
                 .putBoolean("peak", s.peak).putFloat("peak_eur", s.peakEur.toFloat()).putBoolean("co2", s.co2)
-                .putFloat("co2_pct", s.co2Pct.toFloat()).putBoolean("gas", s.gas).putFloat("gas_pct", s.gasPct.toFloat()).apply()
+                .putFloat("co2_pct", s.co2Pct.toFloat()).putBoolean("gas", s.gas).putFloat("gas_pct", s.gasPct.toFloat()).putBoolean("weekly", s.weekly).apply()
         }
 
     /** key|epochDay, pruned after 60 days. */
@@ -74,8 +74,9 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         val arb = get("bess.json")?.let { runCatching { ArbLogic.parse(it) }.getOrNull() }
         val carbon = get("carbon.json")?.let { runCatching { CarbonLogic.parse(it) }.getOrNull() }
         val gas = get("commodities.json")?.let { runCatching { CommodityLogic.parse(it).bgh["DA"] }.getOrNull() }
-        if (arb == null && carbon == null && gas == null) return@withContext Result.retry()
-        val fresh = AlertRules.fresh(AlertRules.evaluate(store.settings, arb, carbon, gas), store.sent())
+        val weekly = get("weekly.json")?.let { runCatching { com.ngerchev.energy.logic.WeeklyLogic.parse(it) }.getOrNull() }
+        if (arb == null && carbon == null && gas == null && weekly == null) return@withContext Result.retry()
+        val fresh = AlertRules.fresh(AlertRules.evaluate(store.settings, arb, carbon, gas, weekly), store.sent())
         store.lastCheck = System.currentTimeMillis()
         if (fresh.isNotEmpty() && notify(applicationContext, fresh.take(4))) {
             store.markSent(fresh.map { it.key })

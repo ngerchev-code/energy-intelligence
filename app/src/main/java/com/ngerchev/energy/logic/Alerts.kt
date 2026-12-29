@@ -9,6 +9,7 @@ data class AlertSettings(
     val peak: Boolean = true, val peakEur: Double = 300.0,
     val co2: Boolean = true, val co2Pct: Double = 5.0,
     val gas: Boolean = true, val gasPct: Double = 8.0,
+    val weekly: Boolean = true,
 )
 
 /** One notification. [key] is unique per event, so the same event is never sent twice. */
@@ -20,8 +21,12 @@ object AlertRules {
     private fun f0(v: Double) = String.format(java.util.Locale.ROOT, "%.0f", v)
     private fun f1(v: Double) = String.format(java.util.Locale.ROOT, "%.1f", v).replace('.', ',')
 
-    fun evaluate(s: AlertSettings, arb: Arbitrage?, carbon: Carbon?, gasDays: List<GasDay>?): List<Alert> {
+    fun evaluate(s: AlertSettings, arb: Arbitrage?, carbon: Carbon?, gasDays: List<GasDay>?, weekly: Weekly? = null): List<Alert> {
         val out = mutableListOf<Alert>()
+        weekly?.bulletins?.firstOrNull()?.let { b ->
+            if (s.weekly) out += Alert("week:${b.week}", "Седмичен бюлетин ${d5(b.start)} – ${d5(b.end)}",
+                b.headlines.take(2).joinToString(" ").ifBlank { "Цени, производство, батерия, CO₂ и газ за миналата седмица." }, "WEEKLY")
+        }
         arb?.tomorrow?.let { t ->
             if (s.negative && t.negQuarters > 0)
                 out += Alert("neg:${t.day}", "Отрицателна цена на тока утре (${d5(t.day)})",
