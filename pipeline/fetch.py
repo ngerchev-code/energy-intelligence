@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tutorial  # noqa: E402
 import mix30  # noqa: E402
 import commodities  # noqa: E402
+import bess  # noqa: E402
 import ships  # noqa: E402
 import strategy  # noqa: E402
 
@@ -893,6 +894,7 @@ def main():
 
     feed = {"schema": 1, "generated_at": iso(NOW), "timezone": "Europe/Sofia", "currency": "EUR"}
     bg = {}
+    year_points = None
     bg["prices"] = prices("BG", 31, 2)
     # Year of daily averages: refreshed once a day, otherwise carried over.
     prev_year = (prev.get("bg") or {}).get("daily_365")
@@ -904,6 +906,7 @@ def main():
     else:
         y = prices("BG", 364, 1)  # ENTSO-E allows at most one year per request
         if y:
+            year_points = y["points"]
             bg["daily_365"] = {k: v for k, v in y.items() if k != "points"} | {"days": daily_avgs(y["points"]),
                                                                               "kind": "historical"}
             bg["hourly_365"] = {k: v for k, v in y.items() if k != "points"} | {"hours": hourly_avgs(y["points"]),
@@ -996,6 +999,14 @@ def main():
                 json.dump(m30, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         log(f"mix30 failed: {e}")
+    try:  # BESS arbitrage scenario from the prices already downloaded; must never break the feed
+        bs = bess.build(load_prev("bess.json"), NOW, year_points,
+                        (bg.get("prices") or {}).get("points") if (bg.get("prices") or {}).get("source") == "ENTSO-E" else None, iso=iso)
+        if bs:
+            with open(f"{OUT}/bess.json", "w", encoding="utf-8") as f:
+                json.dump(bs, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"bess failed: {e}")
     try:  # energy business: fuels, oil, gas, coal, metals, BG gas exchange; must never break the feed
         com = commodities.build(load_prev("commodities.json"), NOW, log=log)
         if com["sections"]:

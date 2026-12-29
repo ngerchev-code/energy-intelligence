@@ -48,6 +48,8 @@ data class MarketData(
     val commodities: com.ngerchev.energy.logic.Commodities? = null,
     /** Tankers and LNG carriers from AIS (feed/ships.json). */
     val ships: com.ngerchev.energy.logic.Ships? = null,
+    /** Daily BESS day-ahead arbitrage scenario (feed/bess.json). */
+    val arbitrage: com.ngerchev.energy.logic.Arbitrage? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

@@ -132,6 +132,7 @@ fun HomeScreen(data: MarketData, kb: Knowledge?, padding: PaddingValues, go: (Sc
         if (balance != null) item { BalanceTile(balance, feed?.flowsMeta) { go(Screen.TRADE) } }
         if (feed != null && feed.entsoeActive) item { UnitsTile(feed, balance?.time) }
         item { BusinessTile(data.commodities) { go(Screen.BUSINESS) } }
+        item { ArbTile(data.arbitrage) { go(Screen.ARB) } }
         item {
             Tile(color = EColors.Sand, modifier = Modifier.clickable(role = Role.Button) { go(Screen.COMMAND) }) {
                 Text("Strategic Command Center →", color = EColors.OnSand, fontFamily = Display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -407,6 +408,23 @@ private fun BusinessTile(c: com.ngerchev.energy.logic.Commodities?, open: () -> 
             Stat("Дизел BG", diesel?.let { fmt2(it.second) } ?: "—", "EUR/l")
         }
         Text("Brent: EIA · газ: Balkan Gas Hub (BGHSPOT) · дизел: ЕК Oil Bulletin. Всичко →", color = EColors.Muted,
+            fontSize = 11.sp, fontFamily = Body, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+
+/** What a 1 MW / 2 MWh battery earned on the last full day and this month (day-ahead arbitrage scenario). */
+@Composable
+private fun ArbTile(a: com.ngerchev.energy.logic.Arbitrage?, open: () -> Unit) {
+    val last = a?.history?.lastOrNull() ?: return
+    Tile(modifier = Modifier.clickable(role = Role.Button, onClick = open)) {
+        SectionTitle("Батерия · приход", "1 MW / 2 MWh · арбитраж ден напред · сценарий")
+        StatRow {
+            Stat("${last.day.substring(8, 10)}.${last.day.substring(5, 7)}", fmt0(last.rev1), "€", EColors.OnLime, EColors.Lime)
+            Stat("Този месец", a.summary?.let { fmt0(it.month) } ?: "—", "€")
+            Stat("Утре", a.tomorrow?.let { fmt0(it.rev1) } ?: "—", "€")
+        }
+        Text("Зареждане ${last.charge ?: "—"} · разреждане ${last.discharge ?: "—"} →", color = EColors.Muted,
             fontSize = 11.sp, fontFamily = Body, modifier = Modifier.padding(top = 8.dp))
     }
 }

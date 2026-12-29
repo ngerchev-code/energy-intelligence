@@ -32,6 +32,7 @@ class EnergyRepository(context: Context) {
         val radar = fetchFile("radar.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseRadar(it) }.getOrNull() }
         val forums = fetchFile("forums.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseForums(it) }.getOrNull() }
         val commodities = fetchFile("commodities.json")?.let { runCatching { com.ngerchev.energy.logic.CommodityLogic.parse(it) }.getOrNull() }
+        val arbitrage = fetchFile("bess.json")?.let { runCatching { com.ngerchev.energy.logic.ArbLogic.parse(it) }.getOrNull() }
         val ships = fetchFile("ships.json")?.let { runCatching { com.ngerchev.energy.logic.ShipLogic.parse(it) }.getOrNull() }
         val lab = fetchFile("lab.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseLab(it) }.getOrNull() }
         if (feed != null && feed.prices.isNotEmpty()) {
@@ -56,10 +57,11 @@ class EnergyRepository(context: Context) {
                 lab = lab,
                 commodities = commodities,
                 ships = ships,
+                arbitrage = arbitrage,
             )
         }
         loadDirect().copy(feed = feed, news = news, year = year, pv = pv, pvYears = pvYears, lessons = lessons, mix30 = mix30,
-            radar = radar, forums = forums, lab = lab, commodities = commodities, ships = ships)
+            radar = radar, forums = forums, lab = lab, commodities = commodities, ships = ships, arbitrage = arbitrage)
     }
 
     private suspend fun loadDirect(): MarketData = withContext(Dispatchers.IO) {
