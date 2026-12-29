@@ -20,6 +20,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -220,43 +225,111 @@ private fun ShipMap(coast: List<List<Pair<Double, Double>>>, ships: List<Ship>, 
 }
 
 
+/** Sea regions for the live map: name, centre latitude, centre longitude, zoom. */
+private data class SeaRegion(val name: String, val lat: Double, val lon: Double, val zoom: Int)
+
+private val REGIONS = listOf(
+    SeaRegion("Регион", 41.6, 29.5, 5),
+    SeaRegion("Черно море", 43.4, 34.0, 6),
+    SeaRegion("Бургас · Варна", 42.85, 28.0, 9),
+    SeaRegion("Босфор", 41.1, 29.05, 11),
+    SeaRegion("Дарданели", 40.2, 26.4, 10),
+    SeaRegion("Александруполис", 40.8, 25.9, 10),
+    SeaRegion("Егейско", 38.6, 25.0, 7),
+    SeaRegion("Дунав", 43.75, 25.5, 8),
+    SeaRegion("Джейхан", 36.85, 35.8, 9),
+)
+
+private fun vesselHtml(r: SeaRegion, fullHeight: Boolean, fixedHeight: Int): String = """<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>html,body{margin:0;padding:0;background:#0b0d0c;overflow:hidden}</style></head><body>
+<script type="text/javascript">
+var width="100%"; var height=${if (fullHeight) "String(window.innerHeight)" else "\"$fixedHeight\""};
+var latitude="${r.lat}"; var longitude="${r.lon}"; var zoom="${r.zoom}"; var names=${r.zoom >= 9};
+</script>
+<script type="text/javascript" src="https://www.vesselfinder.com/aismap.js"></script>
+</body></html>"""
+
+@android.annotation.SuppressLint("SetJavaScriptEnabled")
+private fun vesselWebView(ctx: android.content.Context): android.webkit.WebView = android.webkit.WebView(ctx).apply {
+    settings.javaScriptEnabled = true
+    settings.domStorageEnabled = true
+    setBackgroundColor(android.graphics.Color.parseColor("#0B0D0C"))
+    webViewClient = object : android.webkit.WebViewClient() {
+        // links inside the map (ship pages, ads) open in the browser, not inside the app
+        override fun shouldOverrideUrlLoading(view: android.webkit.WebView, req: android.webkit.WebResourceRequest): Boolean {
+            if (!req.isForMainFrame) return false
+            runCatching { view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, req.url)) }
+            return true
+        }
+    }
+}
+
+/** The VesselFinder map for a region; reloads only when the region changes. */
+@Composable
+private fun VesselWeb(region: SeaRegion, fullHeight: Boolean, fixedHeight: Int, modifier: Modifier) {
+    androidx.compose.ui.viewinterop.AndroidView(
+        factory = { ctx -> vesselWebView(ctx) },
+        update = { w ->
+            val key = "${region.name}|$fullHeight"
+            if (w.tag != key) {
+                w.tag = key
+                w.loadDataWithBaseURL("https://ngerchev-code.github.io/", vesselHtml(region, fullHeight, fixedHeight), "text/html", "utf-8", null)
+            }
+        },
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun RegionBar(selected: Int, onPick: (Int) -> Unit) = TabsBar(REGIONS.map { it.name }, selected, onPick)
+
 /**
- * Live AIS map of VesselFinder, embedded with their official free embed script (aismap.js), centred on the Black Sea,
- * the Straits and the Aegean. The data stays inside VesselFinder's map: the app does not read, store or reprocess it.
+ * Live AIS map of VesselFinder, embedded with their official free embed script (aismap.js). The data stays inside
+ * VesselFinder's map: the app does not read, store or reprocess it. Opens full screen.
  */
 @Composable
 private fun LiveVesselMap() {
+    var region by rememberSaveable { mutableIntStateOf(0) }
+    var full by rememberSaveable { mutableStateOf(false) }
     Tile(padding = 12.dp) {
-        SectionTitle("Кораби на живо", "VesselFinder · AIS")
-        val html = """<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-            <style>html,body{margin:0;padding:0;background:#0b0d0c}</style></head><body>
-            <script type="text/javascript">
-            var width="100%"; var height="460"; var latitude="41.6"; var longitude="29.5"; var zoom="5"; var names=false;
-            </script>
-            <script type="text/javascript" src="https://www.vesselfinder.com/aismap.js"></script>
-            </body></html>"""
-        androidx.compose.ui.viewinterop.AndroidView(
-            factory = { ctx ->
-                android.webkit.WebView(ctx).apply {
-                    settings.javaScriptEnabled = true
-                    settings.domStorageEnabled = true
-                    setBackgroundColor(android.graphics.Color.parseColor("#0B0D0C"))
-                    webViewClient = object : android.webkit.WebViewClient() {
-                        // links inside the map (ship pages, ads) open in the browser, not inside the app
-                        override fun shouldOverrideUrlLoading(view: android.webkit.WebView, req: android.webkit.WebResourceRequest): Boolean {
-                            if (!req.isForMainFrame) return false
-                            runCatching { view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, req.url)) }
-                            return true
-                        }
-                    }
-                    loadDataWithBaseURL("https://ngerchev-code.github.io/", html, "text/html", "utf-8", null)
-                }
-            },
-            modifier = Modifier.fillMaxWidth().height(470.dp).clip(RoundedCornerShape(8.dp)),
-        )
-        Text("Жива карта на VesselFinder (вграждане по техните безплатни условия). Типът кораб – по цвета в картата; " +
-            "докосване показва име, курс и пристанище. Данните не се обработват от приложението.",
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { SectionTitle("Кораби на живо", "VesselFinder · AIS в реално време") }
+            Text("⛶  ЦЯЛ ЕКРАН", color = EColors.OnLime, fontSize = 11.sp, fontFamily = Body, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp,
+                modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(EColors.Lime).clickable(role = Role.Button) { full = true }
+                    .padding(horizontal = 10.dp, vertical = 7.dp))
+        }
+        RegionBar(region) { region = it }
+        Spacer(Modifier.height(8.dp))
+        Box(Modifier.fillMaxWidth().height(420.dp).clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp))) {
+            VesselWeb(REGIONS[region], fullHeight = false, fixedHeight = 420, modifier = Modifier.fillMaxWidth().height(420.dp))
+        }
+        Text("Докосни кораб – име, тип, курс и пристанище. Цветовете на корабите са по легендата на VesselFinder.",
             color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 6.dp))
-        LinkText("Отвори VesselFinder ↗", "https://www.vesselfinder.com/?lat=41.6&lon=29.5&zoom=5")
+    }
+    if (full) FullScreenMap(region, onRegion = { region = it }) { full = false }
+}
+
+/** Full-screen live map with region shortcuts; back button or ✕ closes it. Works in landscape too. */
+@Composable
+private fun FullScreenMap(region: Int, onRegion: (Int) -> Unit, onClose: () -> Unit) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onClose,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Column(Modifier.fillMaxSize().background(EColors.Bg)) {
+            Row(Modifier.fillMaxWidth().background(EColors.Tile).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).background(EColors.Lime))
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("КОРАБИ НА ЖИВО", color = EColors.Text, fontSize = 13.sp, fontFamily = Body, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text("${REGIONS[region].name} · VesselFinder", color = EColors.Muted, fontSize = 11.sp, fontFamily = Body)
+                }
+                Text("✕", color = EColors.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(EColors.Track).clickable(role = Role.Button, onClick = onClose)
+                        .padding(horizontal = 14.dp, vertical = 6.dp))
+            }
+            Box(Modifier.background(EColors.Tile)) { RegionBar(region, onRegion) }
+            VesselWeb(REGIONS[region], fullHeight = true, fixedHeight = 0, modifier = Modifier.fillMaxWidth().weight(1f).navigationBarsPadding())
+        }
     }
 }
