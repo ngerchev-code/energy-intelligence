@@ -33,6 +33,7 @@ class EnergyRepository(context: Context) {
         val forums = fetchFile("forums.json")?.let { runCatching { com.ngerchev.energy.logic.StrategyParser.parseForums(it) }.getOrNull() }
         val commodities = fetchFile("commodities.json")?.let { runCatching { com.ngerchev.energy.logic.CommodityLogic.parse(it) }.getOrNull() }
         val arbitrage = fetchFile("bess.json")?.let { runCatching { com.ngerchev.energy.logic.ArbLogic.parse(it) }.getOrNull() }
+        val capture = fetchFile("capture.json")?.let { runCatching { com.ngerchev.energy.logic.CaptureLogic.parse(it) }.getOrNull() }
         val units30 = fetchFile("units_30.json")?.let { runCatching { com.ngerchev.energy.logic.Units30Logic.parse(it) }.getOrNull() }
         val weekly = fetchFile("weekly.json")?.let { runCatching { com.ngerchev.energy.logic.WeeklyLogic.parse(it) }.getOrNull() }
         val carbon = fetchFile("carbon.json")?.let { runCatching { com.ngerchev.energy.logic.CarbonLogic.parse(it) }.getOrNull() }
@@ -66,10 +67,11 @@ class EnergyRepository(context: Context) {
                 carbon = carbon,
                 weekly = weekly,
                 units30 = units30,
+                capture = capture,
             )
         }
         loadDirect().copy(feed = feed, news = news, year = year, pv = pv, pvYears = pvYears, lessons = lessons, mix30 = mix30,
-            radar = radar, forums = forums, lab = lab, commodities = commodities, ships = ships, arbitrage = arbitrage, infra = infra, carbon = carbon, weekly = weekly, units30 = units30)
+            radar = radar, forums = forums, lab = lab, commodities = commodities, ships = ships, arbitrage = arbitrage, infra = infra, carbon = carbon, weekly = weekly, units30 = units30, capture = capture)
     }
 
     private suspend fun loadDirect(): MarketData = withContext(Dispatchers.IO) {

@@ -58,6 +58,8 @@ data class MarketData(
     val weekly: com.ngerchev.energy.logic.Weekly? = null,
     /** 30-day history per large unit (feed/units_30.json). */
     val units30: com.ngerchev.energy.logic.Units30? = null,
+    /** Solar / wind capture prices per month (feed/capture.json). */
+    val capture: com.ngerchev.energy.logic.CaptureData? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

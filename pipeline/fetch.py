@@ -41,6 +41,7 @@ import bess  # noqa: E402
 import carbon  # noqa: E402
 import weekly  # noqa: E402
 import units30  # noqa: E402
+import capture  # noqa: E402
 import infra  # noqa: E402
 import ships  # noqa: E402
 import strategy  # noqa: E402
@@ -1110,6 +1111,29 @@ def main():
                 json.dump(wk, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         log(f"weekly failed: {e}")
+    try:  # solar / wind capture prices per month, once a day; must never break the feed
+        def _cap_gen(code, a, b):
+            s = entsoe({"documentType": "A75", "processType": "A16", "in_Domain": ZONES["BG"][1], "psrType": code,
+                        "periodStart": _ts(a), "periodEnd": _ts(b)}, f"capture gen {code}")
+            return sorted(p for x in s if x["in"] for p in x["points"])
+
+        def _cap_prices(a, b):
+            s = entsoe({"documentType": "A44", "in_Domain": ZONES["BG"][1], "out_Domain": ZONES["BG"][1],
+                        "periodStart": _ts(a), "periodEnd": _ts(b)}, "capture prices")
+            best: dict = {}
+            for r in sorted({x["resolution"] for x in s}, key=lambda r: -_RES.get(r, 60)):
+                for x in s:
+                    if x["resolution"] == r:
+                        best.update(dict(x["points"]))
+            return sorted(best.items())
+
+        if TOKEN:
+            cp = capture.build(load_prev("capture.json"), NOW, _cap_gen, _cap_prices, log=log)
+            if cp:
+                with open(f"{OUT}/capture.json", "w", encoding="utf-8") as f:
+                    json.dump(cp, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"capture failed: {e}")
     try:  # tankers and LNG carriers from live AIS (needs AISSTREAM_API_KEY)
         sh = ships.build(load_prev("ships.json"), NOW, os.environ.get("AISSTREAM_API_KEY", "").strip(), log=log)
         with open(f"{OUT}/ships.json", "w", encoding="utf-8") as f:

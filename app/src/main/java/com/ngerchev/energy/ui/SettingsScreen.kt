@@ -54,6 +54,7 @@ enum class Screen(val title: String, val short: String) {
     POWERMAP("Карта на производството", "Карта"),
     PLANTS30("Централи · 30 дни", "Централи"),
     ARB("Батерия · приход по дни", "Приход"),
+    CAPTURE("Стойност на слънцето и вятъра", "Capture"),
     BESS("BESS анализатор", "BESS"),
     PVBESS("PV + BESS инвестиция", "PV+BESS"),
     NEWS("Новини", "Новини"),
@@ -79,7 +80,7 @@ private val GROUPS = listOf(
     SectionGroup("Пазари и цени", "ток · газ · горива · суровини", Color(0xFFFFC247), 1, listOf(
         Screen.BUSINESS to "CMD", Screen.CARBON to "CO₂", Screen.MARKET to "DAM", Screen.EUROPE to "EU")),
     SectionGroup("Батерии и инвестиции", "BESS · PV+BESS · проекти", Color(0xFFB388FF), 1, listOf(
-        Screen.ARB to "BAT", Screen.BESS to "BESS", Screen.PVBESS to "PV", Screen.LAB to "LAB", Screen.RADAR to "RDR")),
+        Screen.ARB to "BAT", Screen.CAPTURE to "PV€", Screen.BESS to "BESS", Screen.PVBESS to "PV", Screen.LAB to "LAB", Screen.RADAR to "RDR")),
     SectionGroup("Стратегия и кариера", "план · профил · форуми", Color(0xFFFF6E9C), 0, listOf(
         Screen.COMMAND to "HQ", Screen.PLAN90 to "90D", Screen.PROFILE to "CV", Screen.FORUMS to "FRM", Screen.VISION to "VIS")),
     SectionGroup("Анализи и знание", "бюлетин · AI · отчети · новини · обучение", Color(0xFF4DD0C4), 1, listOf(
