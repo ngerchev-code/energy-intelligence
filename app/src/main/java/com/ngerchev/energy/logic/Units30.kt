@@ -41,7 +41,8 @@ object Units30Logic {
             val plant = PowerMap.PLANTS.firstOrNull { it.key == key }
             val ds = list.flatMap { un -> un.days.filter { it.day in window } }
             val mwh = ds.sumOf { it.mwh }
-            val inst = list.mapNotNull { it.installed }.takeIf { it.size == list.size }?.sum()
+            // ENTSO-E unit capacity (A71) when every unit has it, else the plant's published capacity (PlantFacts, with source)
+            val inst = list.mapNotNull { it.installed }.takeIf { it.size == list.size }?.sum() ?: PlantFacts.INFO[key]?.capacityMw
             val nDays = ds.map { it.day }.distinct().size
             val cf = if (inst != null && inst > 0 && nDays > 0) mwh / (inst * 24 * nDays) * 100 else null
             val rev = if (ds.isNotEmpty() && ds.all { it.rev != null }) ds.sumOf { it.rev!! } else null

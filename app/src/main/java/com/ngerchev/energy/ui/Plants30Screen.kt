@@ -72,7 +72,7 @@ fun Plants30Screen(u: Units30?, padding: PaddingValues) {
         items(plants, key = { it.key }) { p -> Plant30Card(p, share = if (total > 0) p.mwh / total * 100 else 0.0) }
         item {
             Tile(padding = 12.dp) {
-                Text("Коефициент на използване = произведено ÷ (мощност × часове). „Спрян блок-ден“ = блок под 1 MWh за денонощието. " +
+                Text("Коефициент на използване = произведено ÷ (мощност × часове); мощността е обявената за централата (картата на централата посочва източника). „Спрян блок-ден“ = блок под 1 MWh за денонощието. " +
                     "Пазарна стойност = произведеното × цената ден напред – не е действителният приход на централата.",
                     color = EColors.Muted, fontSize = 11.sp, fontFamily = Body)
                 SourceLine(u.src, u.days.lastOrNull())
