@@ -93,7 +93,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             val theme by vm.theme.collectAsStateWithLifecycle()
             val sys = isSystemInDarkTheme()
-            Palette.light = when (theme) { 2 -> true; 1 -> false; else -> !sys }
+            Palette.light = when (theme) { 2 -> true; 1, 3 -> false; else -> !sys }
+            Palette.mid = theme == 3
             DisposableEffect(Palette.light) {
                 val style = if (Palette.light) SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                 else SystemBarStyle.dark(Color.TRANSPARENT)

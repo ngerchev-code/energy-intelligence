@@ -156,8 +156,10 @@ fun SettingsScreen(data: MarketData?, theme: Int, onTheme: (Int) -> Unit, paddin
         item {
             Tile {
                 SectionTitle("Тема")
-                ChipRow(listOf("Системна", "Тъмна", "Светла"), listOf("Системна", "Тъмна", "Светла")[theme],
-                    { l -> onTheme(listOf("Системна", "Тъмна", "Светла").indexOf(l).coerceAtLeast(0)) }, allLabel = null)
+                // stored index: 0 system, 1 blue (dark), 2 light, 3 „Среда“
+                val names = listOf("Синя", "Среда", "Светла", "Системна"); val idx = listOf(1, 3, 2, 0)
+                ChipRow(names, names.getOrNull(idx.indexOf(theme)),
+                    { l -> if (l != null) onTheme(idx[names.indexOf(l)]) }, allLabel = null)
             }
         }
         item {

@@ -18,28 +18,30 @@ import com.ngerchev.energy.R
 /** Theme switch, read by the colour getters so every screen follows it. */
 object Palette {
     var light by mutableStateOf(false)
+    /** „Среда“: the golden middle — mid steel-blue, light text, every neon accent of the dark theme. */
+    var mid by mutableStateOf(false)
 }
 
 /** „Въздух“ (29.12.2026, по желание на собственика): светъл синкав графит вместо почти черно, небесно сияние отгоре,
  *  по-ярки акценти; лайм сигнал, пясък, таблични цифри остават. */
 object EColors {
     private val d get() = !Palette.light
-    val Bg get() = if (d) Color(0xFF15232D) else Color(0xFFF3F7FA)
-    val Tile get() = if (d) Color(0xFF1E303C) else Color(0xFFFFFFFF)
-    val Track get() = if (d) Color(0xFF29404E) else Color(0xFFE2EBF0)
-    val Line get() = if (d) Color(0xFF365365) else Color(0xFFD0DDE5)
-    val BarIdle get() = if (d) Color(0xFF3F6275) else Color(0xFFBFD0DA)
+    val Bg get() = if (Palette.mid && d) Color(0xFF2C4659) else if (d) Color(0xFF15232D) else Color(0xFFF3F7FA)
+    val Tile get() = if (Palette.mid && d) Color(0xFF365571) else if (d) Color(0xFF1E303C) else Color(0xFFFFFFFF)
+    val Track get() = if (Palette.mid && d) Color(0xFF42647E) else if (d) Color(0xFF29404E) else Color(0xFFE2EBF0)
+    val Line get() = if (Palette.mid && d) Color(0xFF5A7C94) else if (d) Color(0xFF365365) else Color(0xFFD0DDE5)
+    val BarIdle get() = if (Palette.mid && d) Color(0xFF62849C) else if (d) Color(0xFF3F6275) else Color(0xFFBFD0DA)
     val Lime get() = if (d) Color(0xFFC6F432) else Color(0xFF5E9A00)
     val Sand get() = if (d) Color(0xFFF2E9DC) else Color(0xFFB8833A)
     val Mint get() = if (d) Color(0xFF5FE0B0) else Color(0xFF1E9E70)
     val Coral get() = if (d) Color(0xFFFF8F73) else Color(0xFFD4512E)
     val Sky get() = if (d) Color(0xFF7FC8FF) else Color(0xFF2F74C8)
     val Text get() = if (d) Color(0xFFF4F9FB) else Color(0xFF0E1A22)
-    val Muted get() = if (d) Color(0xFFB3C7D1) else Color(0xFF4A5D68)
+    val Muted get() = if (Palette.mid && d) Color(0xFFCADAE4) else if (d) Color(0xFFB3C7D1) else Color(0xFF4A5D68)
     /** Sky glow at the top of every screen, fading into [Bg]. */
-    val Glow get() = if (d) Color(0xFF24506A) else Color(0xFFDDF0FF)
+    val Glow get() = if (Palette.mid && d) Color(0xFF4F86A8) else if (d) Color(0xFF24506A) else Color(0xFFDDF0FF)
     /** Faint warm dawn tint at the bottom. */
-    val Dawn get() = if (d) Color(0xFF1C2A2E) else Color(0xFFFFF6E8)
+    val Dawn get() = if (Palette.mid && d) Color(0xFF3B5160) else if (d) Color(0xFF1C2A2E) else Color(0xFFFFF6E8)
     val OnLime get() = if (d) Color(0xFF0E1915) else Color(0xFFFFFFFF)
     val OnSand get() = if (d) Color(0xFF2A1A0A) else Color(0xFFFFFFFF)
 
