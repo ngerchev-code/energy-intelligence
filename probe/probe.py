@@ -1,19 +1,35 @@
-import urllib.request, re, os, json
+import os, sys, json, urllib.request, urllib.parse, datetime as dt, xml.etree.ElementTree as ET
 os.makedirs("probe/out", exist_ok=True)
-H={"User-Agent":"Mozilla/5.0 (EnergyIntelligenceBG data probe)"}
-def get(u):
-    try:
-        r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=40); return r.status,r.read()
-    except Exception as e: return str(e),b""
-log=[]
-B="https://www.eex.com/fileadmin/EEX/Downloads/Markets/Environmentals/EUA_Emission_Spot_Primary_Market_Auction_Report/"
-for u in [B+"emission-spot-primary-market-auction-report-2026-data.xlsx",
-          B+"Archive_Reports/emission-spot-primary-market-auction-report-2026-data.xlsx",
-          "https://www.eex.com/fileadmin/EEX/Downloads/EUA_Emission_Spot_Primary_Market_Auction_Report/emission-spot-primary-market-auction-report-2026-data.xlsx",
-          "https://public.eex-group.com/eex/eua-auction-report/emission-spot-primary-market-auction-report-2026-data.xlsx"]:
-    s,b=get(u); log.append({"u":u,"s":s,"n":len(b)})
-    if b: open("probe/out/rep2026.xlsx","wb").write(b)
-s,b=get("https://www.eex.com/en/market-data/environmentals/eu-ets-auctions"); t=b.decode("utf8","ignore")
-log.append({"hits":sorted(set(re.findall(r'[\w/\.\-:]*auction-report[\w/\.\-]*',t)))[:40],
-            "xhr":sorted(set(re.findall(r'https?://[\w\.\-]+eex[\w\.\-/]*api[\w\.\-/?=&]*',t)))[:40]})
-json.dump(log,open("probe/out/log.json","w"),indent=1)
+T=os.environ.get("ENTSOE_TOKEN","")
+EIC="10YCA-BULGARIA-R"
+def q(p):
+    u="https://web-api.tp.entsoe.eu/api?"+urllib.parse.urlencode(dict(p,securityToken=T))
+    try: return urllib.request.urlopen(u,timeout=90).read()
+    except Exception as e:
+        b=getattr(e,"read",lambda:b"")(); return b
+def series(b):
+    out=[]
+    try: r=ET.fromstring(b)
+    except Exception as e: return [{"err":str(e),"raw":b[:300].decode("utf8","ignore")}]
+    L=lambda e:e.tag.split("}")[-1]
+    if L(r)!="GL_MarketDocument" and "Acknowledgement" in L(r):
+        return [{"ack":b[:600].decode("utf8","ignore")}]
+    for ts in [e for e in r if L(e)=="TimeSeries"]:
+        d={}
+        for el in ts.iter():
+            n=L(el)
+            if n in ("mRID","name","psrType","quantity","implementation_DateAndOrTime.date","nominalP","registeredResource.mRID","registeredResource.name") and el.text:
+                d.setdefault(n,[]).append(el.text.strip())
+        out.append(d)
+    return out
+res={}
+y0="202601010000"; y1="202701010000"
+for proc in ["A33"]:
+    for dom in ["in_Domain"]:
+        b=q({"documentType":"A71","processType":proc,dom:EIC,"periodStart":"202512312300","periodEnd":"202612312300"})
+        res[f"A71_{proc}"]=series(b)[:40]
+b=q({"documentType":"A73","processType":"A16","in_Domain":EIC,"periodStart":"202612272300","periodEnd":"202612282300"})
+res["A73"]=[{k:v[:4] for k,v in s.items() if k!="quantity"} for s in series(b)][:40]
+b=q({"documentType":"A95","businessType":"B11","BiddingZone_Domain":EIC,"Implementation_DateAndOrTime":"2026-12-01"})
+res["A95"]=series(b)[:5]
+json.dump(res,open("probe/out/a71.json","w"),indent=1,ensure_ascii=False)
