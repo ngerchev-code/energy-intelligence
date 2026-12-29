@@ -23,13 +23,6 @@ def series(b):
         out.append(d)
     return out
 res={}
-y0="202601010000"; y1="202701010000"
-for proc in ["A33"]:
-    for dom in ["in_Domain"]:
-        b=q({"documentType":"A71","processType":proc,dom:EIC,"periodStart":"202512312300","periodEnd":"202612312300"})
-        res[f"A71_{proc}"]=series(b)[:40]
-b=q({"documentType":"A73","processType":"A16","in_Domain":EIC,"periodStart":"202612272300","periodEnd":"202612282300"})
-res["A73"]=[{k:v[:4] for k,v in s.items() if k!="quantity"} for s in series(b)][:40]
 b=q({"documentType":"A95","businessType":"B11","BiddingZone_Domain":EIC,"Implementation_DateAndOrTime":"2026-12-01"})
-res["A95"]=series(b)[:5]
-json.dump(res,open("probe/out/a71.json","w"),indent=1,ensure_ascii=False)
+open("probe/out/a95.xml","wb").write(b)
+json.dump({"n":len(b)},open("probe/out/a71.json","w"))
