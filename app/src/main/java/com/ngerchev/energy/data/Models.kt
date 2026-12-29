@@ -56,6 +56,8 @@ data class MarketData(
     val carbon: com.ngerchev.energy.logic.Carbon? = null,
     /** Weekly bulletins (feed/weekly.json). */
     val weekly: com.ngerchev.energy.logic.Weekly? = null,
+    /** 30-day history per large unit (feed/units_30.json). */
+    val units30: com.ngerchev.energy.logic.Units30? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

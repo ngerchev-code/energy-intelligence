@@ -40,6 +40,7 @@ import commodities  # noqa: E402
 import bess  # noqa: E402
 import carbon  # noqa: E402
 import weekly  # noqa: E402
+import units30  # noqa: E402
 import infra  # noqa: E402
 import ships  # noqa: E402
 import strategy  # noqa: E402
@@ -925,6 +926,28 @@ def main():
     except Exception as e:
         log(f"units failed: {e}")
         bg["units"] = None
+    try:  # 30-day history per unit, filled a few days per run; must never break the feed
+        def _u30_units(a, b):
+            return entsoe({"documentType": "A73", "processType": "A16", "in_Domain": ZONES["BG"][1],
+                           "periodStart": _ts(a), "periodEnd": _ts(b)}, f"units30 {a:%Y-%m-%d}")
+
+        def _u30_prices(a, b):
+            s = entsoe({"documentType": "A44", "in_Domain": ZONES["BG"][1], "out_Domain": ZONES["BG"][1],
+                        "periodStart": _ts(a), "periodEnd": _ts(b)}, f"units30 prices {a:%Y-%m-%d}")
+            if not s:
+                return []
+            r = min({x["resolution"] for x in s}, key=lambda r: _RES.get(r, 60))
+            return sorted(p for x in s if x["resolution"] == r for p in x["points"])
+
+        _inst = {u["id"]: u.get("installed") for u in ((bg.get("units") or {}).get("units") or []) if u.get("installed")}
+        if TOKEN:
+            u30 = units30.build(load_prev("units_30.json"), NOW, _u30_units, _u30_prices, lambda p: PSR.get(p, p or "Other"),
+                                _inst, log=log)
+            if u30:
+                with open(f"{OUT}/units_30.json", "w", encoding="utf-8") as f:
+                    json.dump(u30, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"units30 failed: {e}")
     # A source that failed this run keeps its last good data; its retrieved_at shows how old it is.
     for k, v in list(bg.items()):
         old = (prev.get("bg") or {}).get(k)
