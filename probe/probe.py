@@ -1,21 +1,24 @@
-import urllib.request, urllib.parse, json, os, collections
-UA="EnergyIntelligenceBulgaria/1.0 (+https://github.com/ngerchev-code/energy-intelligence)"
-Q='''[out:json][timeout:180];
-area["ISO3166-1"="BG"][admin_level=2]->.bg;
-(way["man_made"="pipeline"]["substance"~"gas"](area.bg);
- way["man_made"="pipeline"]["substance"~"oil"](area.bg);
- nwr["industrial"="gas_storage"](area.bg);
- nwr["name"~"Чирен|Нефтохим|Лукойл|Neftochim|Lukoil|компресорна|Компресорна|ГИС|Росенец",i](area.bg);
- nwr["pipeline"="substation"](area.bg);
-);
-out geom tags qt;'''
-os.makedirs("probe/out",exist_ok=True)
-b=urllib.request.urlopen(urllib.request.Request("https://overpass-api.de/api/interpreter",data=urllib.parse.urlencode({"data":Q}).encode(),headers={"User-Agent":UA}),timeout=240).read()
-d=json.loads(b)["elements"]; print("ok",len(d),len(b))
-open("probe/out/gas.json","wb").write(b)
-c=collections.Counter((e["type"],e["tags"].get("man_made"),e["tags"].get("substance"),e["tags"].get("industrial"),e["tags"].get("pipeline")) for e in d)
-for k,v in c.most_common(20): print(k,v)
-names=collections.Counter(e["tags"].get("name") or e["tags"].get("operator") for e in d if e["type"]=="way" and e["tags"].get("man_made")=="pipeline")
-print(names.most_common(25))
-for e in d:
-    if e["tags"].get("man_made")!="pipeline": print(e["type"],e["tags"].get("name"),e["tags"].get("industrial") or e["tags"].get("pipeline") or e["tags"].get("landuse"),e.get("bounds") or (e.get("lat"),e.get("lon")))
+import urllib.request, re, os, json
+os.makedirs("probe/out", exist_ok=True)
+H={"User-Agent":"Mozilla/5.0 (EnergyIntelligenceBG data probe)"}
+def get(u):
+    try:
+        r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=40); b=r.read(); return r.status,b
+    except Exception as e: return str(e),b""
+log=[]
+for u in ["https://www.eex.com/en/market-data/environmentals/eu-ets-auctions",
+          "https://www.eex.com/en/markets/environmentals/eu-ets1-eu-ets2-auctions/eu-ets1-auctions",
+          "https://www.eex.com/en/market-data/market-data-hub/environmentals-data"]:
+    s,b=get(u); t=b.decode("utf8","ignore")
+    links=sorted(set(re.findall(r'href="([^"]+\.(?:xlsx|xls|csv|zip))"',t)))
+    log.append({"u":u,"s":s,"n":len(b),"links":links})
+for l in log:
+    for x in l["links"]:
+        if "uction" in x and ("2026" in x or "2025" in x):
+            u = x if x.startswith("http") else "https://www.eex.com"+x
+            s,b=get(u); log.append({"dl":u,"s":s,"n":len(b)})
+            if b: open("probe/out/"+u.split("/")[-1],"wb").write(b)
+# also ember carbon price
+for u in ["https://ember-energy.org/data/carbon-price-viewer/","https://api.ember-energy.org/v1/carbon-price?"]:
+    s,b=get(u); log.append({"u":u,"s":s,"n":len(b),"head":b[:300].decode("utf8","ignore")})
+json.dump(log,open("probe/out/log.json","w"),indent=1)
