@@ -123,7 +123,8 @@ private fun App(vm: MainViewModel) {
         backName = null
     }
 
-    Box(Modifier.fillMaxSize().background(EColors.Bg)) {
+    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+        0f to EColors.Glow, 0.38f to EColors.Bg, 1f to EColors.Dawn))) {
         Column(Modifier.fillMaxSize()) {
             Header(screen, live = state.data?.fromCache == false, loading = state.loading, onRefresh = vm::refresh)
             val upd by vm.update.collectAsStateWithLifecycle()
@@ -221,7 +222,7 @@ private fun Header(screen: Screen, live: Boolean, loading: Boolean, onRefresh: (
 /** Flat bottom bar with a hairline and a lime marker on the active section (terminal style). */
 @Composable
 private fun Dock(selected: Int, onSelect: (Int) -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxWidth().background(EColors.Bg)) {
+    Column(modifier.fillMaxWidth().background(EColors.Tile)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(EColors.Line))
         Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)) {
             dockTabs.forEachIndexed { i, t ->
