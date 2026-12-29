@@ -29,8 +29,8 @@ object EColors {
     val Track get() = if (d) Color(0xFF29404E) else Color(0xFFE2EBF0)
     val Line get() = if (d) Color(0xFF365365) else Color(0xFFD0DDE5)
     val BarIdle get() = if (d) Color(0xFF3F6275) else Color(0xFFBFD0DA)
-    val Lime = Color(0xFFC6F432)
-    val Sand get() = if (d) Color(0xFFF2E9DC) else Color(0xFFE9D9BF)
+    val Lime get() = if (d) Color(0xFFC6F432) else Color(0xFF5E9A00)
+    val Sand get() = if (d) Color(0xFFF2E9DC) else Color(0xFFB8833A)
     val Mint get() = if (d) Color(0xFF5FE0B0) else Color(0xFF1E9E70)
     val Coral get() = if (d) Color(0xFFFF8F73) else Color(0xFFD4512E)
     val Sky get() = if (d) Color(0xFF7FC8FF) else Color(0xFF2F74C8)
@@ -40,8 +40,8 @@ object EColors {
     val Glow get() = if (d) Color(0xFF24506A) else Color(0xFFDDF0FF)
     /** Faint warm dawn tint at the bottom. */
     val Dawn get() = if (d) Color(0xFF1C2A2E) else Color(0xFFFFF6E8)
-    val OnLime = Color(0xFF0E1915)
-    val OnSand = Color(0xFF2A1A0A)
+    val OnLime get() = if (d) Color(0xFF0E1915) else Color(0xFFFFFFFF)
+    val OnSand get() = if (d) Color(0xFF2A1A0A) else Color(0xFFFFFFFF)
 
     // Aliases kept for older call sites.
     val Teal get() = Lime
@@ -156,3 +156,6 @@ private val countryNames = mapOf(
 
 fun countryLabel(id: String, name: String): String =
     countryNames[id.lowercase()] ?: countryNames[name.lowercase()] ?: name
+
+/** Neon accent made readable on the light theme (darkened toward ink); unchanged on the dark one. */
+fun Color.onTheme(): Color = if (!Palette.light) this else androidx.compose.ui.graphics.lerp(this, Color(0xFF0E1A22), 0.38f)
