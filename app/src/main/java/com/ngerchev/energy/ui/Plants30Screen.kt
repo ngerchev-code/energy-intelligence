@@ -46,7 +46,7 @@ private fun meur(v: Double) = if (v >= 1_000_000) fmt1(v / 1_000_000) + " млн
 
 /** „Централи · 30 дни“: every large plant over the last days, from ENTSO-E per-unit data. */
 @Composable
-fun Plants30Screen(u: Units30?, padding: PaddingValues) {
+fun Plants30Screen(u: Units30?, padding: PaddingValues, arb: com.ngerchev.energy.logic.Arbitrage? = null) {
     var win by rememberSaveable { mutableIntStateOf(30) }
     LazyColumn(contentPadding = screenPadding(padding), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (u == null || u.days.isEmpty()) {
@@ -69,6 +69,9 @@ fun Plants30Screen(u: Units30?, padding: PaddingValues) {
                     fontFamily = Body, modifier = Modifier.padding(top = 6.dp))
             }
         }
+        val window = u.days.takeLast(win).toSet()
+        val base = arb?.history?.filter { it.day in window }?.map { it.avg }?.takeIf { it.isNotEmpty() }?.average()
+        item { CaptureCompare(plants, base, win) }
         items(plants, key = { it.key }) { p -> Plant30Card(p, share = if (total > 0) p.mwh / total * 100 else 0.0) }
         item {
             Tile(padding = 12.dp) {
@@ -129,5 +132,41 @@ fun Plant30Card(p: Plant30, share: Double? = null, startOpen: Boolean = false) {
                 Text("Стойностите в таблицата са за целия наличен период (до 30 дни).", color = EColors.Muted, fontSize = 10.sp, fontFamily = Body)
             } else Text("Докосни за блоковете", color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 4.dp))
         }
+    }
+}
+
+/** Which plants sold their MWh dearest: day-ahead value per MWh against the plain daily average price. */
+@Composable
+private fun CaptureCompare(plants: List<Plant30>, base: Double?, win: Int) {
+    val list = plants.filter { it.capture != null && it.mwh > 100 }.sortedByDescending { it.capture }
+    if (list.isEmpty()) return
+    val hi = (list.maxOf { it.capture!! }).coerceAtLeast(base ?: 0.0) * 1.05
+    Tile(padding = 12.dp) {
+        SectionTitle("Стойност на MWh", "$win дни · €/MWh по цените ден напред")
+        Text("Колко е струвал средно един произведен MWh – по-високо = централата работи в скъпите часове.",
+            color = EColors.Muted, fontSize = 11.sp, fontFamily = Body)
+        Spacer(Modifier.height(8.dp))
+        list.forEach { p ->
+            val v = p.capture!!
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(p.name.removePrefix("ТЕЦ ").removePrefix("АЕЦ ").removePrefix("ПАВЕЦ ").removePrefix("ВЕЦ "), color = EColors.Text,
+                    fontSize = 12.sp, fontFamily = Body, maxLines = 1, modifier = Modifier.width(112.dp))
+                Box(Modifier.weight(1f).height(16.dp)) {
+                    Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(3.dp)).background(EColors.Track))
+                    Box(Modifier.fillMaxWidth((v / hi).toFloat().coerceIn(0.02f, 1f)).height(16.dp).clip(RoundedCornerShape(3.dp))
+                        .background(plantKindColor(p.kind)))
+                    if (base != null) Box(Modifier.fillMaxWidth((base / hi).toFloat().coerceIn(0f, 1f)).height(16.dp)) {
+                        Box(Modifier.align(Alignment.CenterEnd).width(2.dp).height(16.dp).background(EColors.Text))
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(70.dp)) {
+                    Text(fmt0(v), color = EColors.Text, fontSize = 12.sp, fontFamily = Body, fontWeight = FontWeight.Bold, style = TNP)
+                    if (base != null && base > 0) Text("${fmt0(v / base * 100)} %", color = if (v >= base) EColors.Mint else EColors.Coral,
+                        fontSize = 10.sp, fontFamily = Body, style = TNP)
+                }
+            }
+        }
+        if (base != null) Text("Бялата черта: средна дневна цена ден напред ${fmt0(base)} €/MWh. % = стойност ÷ средна цена (capture ratio).",
+            color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 6.dp))
     }
 }
