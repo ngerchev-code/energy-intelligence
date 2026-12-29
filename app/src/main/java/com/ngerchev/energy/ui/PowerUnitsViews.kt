@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -71,12 +73,13 @@ fun UnitsAnalysis(units: List<GenUnit>, times: List<ZonedDateTime>, idx: Int, on
     var view by rememberSaveable { mutableStateOf(0) }
     Tile(padding = 12.dp) {
         SectionTitle("Анализ по блокове", "${units.size} блока ≥ 100 MW · ${DHM.format(times.first())} – ${DHM.format(times.last())}")
-        TabsBar(listOf("Блокове", "Натрупано", "Топлинна карта", "Пускания"), view) { view = it }
+        TabsBar(listOf("Колони", "Блокове", "Натрупано", "Топлинна карта", "Пускания"), view) { view = it }
         Spacer(Modifier.height(10.dp))
         when (view) {
-            0 -> UnitBars(units, times, idx)
-            1 -> StackChart(units, times, idx, onSeek)
-            2 -> Heatmap(units, times, idx, onSeek)
+            0 -> UnitColumns(units, times, idx)
+            1 -> UnitBars(units, times, idx)
+            2 -> StackChart(units, times, idx, onSeek)
+            3 -> Heatmap(units, times, idx, onSeek)
             else -> Events(units)
         }
     }
@@ -261,3 +264,90 @@ private fun Events(units: List<GenUnit>) {
         }
     }
 }
+
+
+/**
+ * Column chart of every unit at the selected moment, grouped by plant, on one common MW scale with a grid.
+ * Scrolls sideways; tap a column for that unit's figures and 24 h curve.
+ */
+@Composable
+private fun UnitColumns(units: List<GenUnit>, times: List<ZonedDateTime>, idx: Int) {
+    val t = times[idx.coerceIn(0, times.lastIndex)]
+    val groups = remember(units) {
+        units.groupBy { PowerMap.plantOf(it.name) }.toList()
+            .sortedWith(compareBy({ it.first == null }, { -(it.second.sumOf { u -> u.points.lastOrNull()?.value ?: 0.0 }) }))
+            .map { (p, us) -> p to us.sortedBy { u -> PowerStats.unitLabel(u.name).filter { it.isDigit() }.toIntOrNull() ?: 0 } }
+    }
+    val cols = groups.flatMap { (p, us) -> us.map { p to it } }
+    val values = cols.map { (_, u) -> PowerMap.valueAt(u.points, t) ?: 0.0 }
+    val scaleMax = ((values.maxOrNull() ?: 100.0) / 100.0).let { kotlin.math.ceil(it) * 100.0 }.coerceAtLeast(100.0)
+    var sel by rememberSaveable { mutableStateOf(-1) }
+    val colW = 34.dp; val chartH = 220.dp
+    val grid = EColors.Line; val muted = EColors.Muted; val textC = EColors.Text; val lime = EColors.Lime
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val valStyle = TextStyle(color = textC, fontSize = 9.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
+    val lblStyle = TextStyle(color = muted, fontSize = 9.sp, fontFamily = Body)
+    Row(Modifier.fillMaxWidth()) {
+        Text(DHM.format(t), color = EColors.Muted, fontSize = 12.sp, fontFamily = Body, style = TNU, modifier = Modifier.weight(1f))
+        Text("${fmt0(values.sum())} MW · ${values.count { it > 1 }} от ${values.size} блока работят", color = EColors.Lime,
+            fontSize = 12.sp, fontFamily = Body, fontWeight = FontWeight.Bold, style = TNU)
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.fillMaxWidth()) {
+        // y axis
+        Column(Modifier.width(40.dp).height(chartH), verticalArrangement = Arrangement.SpaceBetween) {
+            listOf(1.0, 0.75, 0.5, 0.25, 0.0).forEach { f ->
+                Text(fmt0(scaleMax * f), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body, style = TNU)
+            }
+        }
+        Box(Modifier.weight(1f).horizontalScrollCompat()) {
+            Canvas(Modifier.width(colW * cols.size + 8.dp).height(chartH + 46.dp).pointerInput(cols.size) {
+                detectTapGestures { o -> val k = (o.x / colW.toPx()).toInt(); sel = if (k == sel || k !in cols.indices) -1 else k }
+            }) {
+                val cw = colW.toPx(); val h = chartH.toPx(); val bw = cw * 0.62f
+                for (g in 0..4) { val y = h * g / 4f
+                    drawLine(grid, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(4f, 8f))) }
+                var prev: com.ngerchev.energy.logic.Plant? = null
+                var groupStart = 0
+                cols.forEachIndexed { k, (p, u) ->
+                    if (k > 0 && p != prev) {
+                        drawLine(grid, Offset(k * cw, 0f), Offset(k * cw, h + 40.dp.toPx()), 1.dp.toPx())
+                        prev?.let { pp -> mapText(measurer, pp.name.substringAfter(' ').take(14), Offset(groupStart * cw + 2.dp.toPx(), h + 26.dp.toPx()), lblStyle, (k - groupStart) * cw) }
+                        groupStart = k
+                    }
+                    prev = p
+                    val v = values[k]
+                    val bh = (v / scaleMax * h).toFloat().coerceIn(0f, h)
+                    val x = k * cw + (cw - bw) / 2
+                    val c = plantKindColor(p?.kind ?: "")
+                    if (v > 1) {
+                        drawRoundRect(Brush.verticalGradient(listOf(c, c.copy(alpha = 0.55f)), startY = h - bh, endY = h), Offset(x, h - bh),
+                            Size(bw, bh), androidx.compose.ui.geometry.CornerRadius(3.dp.toPx()))
+                        mapText(measurer, fmt0(v), Offset(x - 2.dp.toPx(), (h - bh - 13.dp.toPx()).coerceAtLeast(0f)), valStyle, cw)
+                    } else {
+                        drawRect(muted.copy(alpha = 0.5f), Offset(x, h - 2.dp.toPx()), Size(bw, 2.dp.toPx()))
+                    }
+                    if (k == sel) drawRoundRect(lime, Offset(x - 2.dp.toPx(), h - bh - 2.dp.toPx()), Size(bw + 4.dp.toPx(), bh + 4.dp.toPx()),
+                        androidx.compose.ui.geometry.CornerRadius(4.dp.toPx()), style = Stroke(2.dp.toPx()))
+                    mapText(measurer, PowerStats.unitLabel(u.name).filter { it.isDigit() }.ifBlank { "•" }, Offset(x, h + 6.dp.toPx()), lblStyle, cw)
+                }
+                prev?.let { pp -> mapText(measurer, pp.name.substringAfter(' ').take(14), Offset(groupStart * cw + 2.dp.toPx(), h + 26.dp.toPx()), lblStyle, (cols.size - groupStart) * cw) }
+            }
+        }
+    }
+    Text("Колоните са на обща скала в MW · номерът под колоната е блокът · плъзни встрани за всички · докосни колона.",
+        color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 6.dp))
+    cols.getOrNull(sel)?.let { (p, u) ->
+        val c = plantKindColor(p?.kind ?: "")
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp).clip(RoundedCornerShape(8.dp)).background(EColors.Track.copy(alpha = 0.5f)).padding(10.dp)) {
+            Text("${p?.name ?: u.name} · ${PowerStats.unitLabel(u.name)}", color = EColors.Text, fontSize = 14.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
+            val (ref, inst) = PowerStats.reference(u)
+            KeyValue("Сега", "${fmt0(values[sel])} MW · ${if (ref > 0) fmt0(values[sel] / ref * 100) else "—"} % от ${if (inst) "инсталираната" else "макс. за 24 ч."}")
+            KeyValue("Произведено за периода", "${fmt0(PowerStats.energyMwh(u))} MWh")
+            TrendChart(u.points.map { DHM.format(it.time) to it.value }, c, "MW", 110)
+        }
+    }
+}
+
+@Composable
+private fun Modifier.horizontalScrollCompat(): Modifier = this.then(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()))

@@ -124,7 +124,7 @@ fun PowerMapScreen(data: MarketData, padding: PaddingValues) {
                 }
                 Spacer(Modifier.height(8.dp))
                 PowerCanvas(plants, flows, selected, Modifier.fillMaxWidth().aspectRatio(1.35f)) { selected = it }
-                Text("Два пръста – увеличение (от ×2,5 се виждат блоковете) · докосни централа – подробности", color = EColors.Muted,
+                Text("Два пръста – увеличение (от ×2,5 – колони по блокове) · докосни централа – подробности", color = EColors.Muted,
                     fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 4.dp))
                 Timeline(times, idx, playing, { idx = it; playing = false }) { playing = !playing }
                 Legend()
@@ -254,12 +254,11 @@ private fun PowerCanvas(plants: List<PlantNow>, flows: Map<String, Double>, sele
     var scale by remember { mutableFloatStateOf(1f) }
     var off by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
-    val bgFill = EColors.Track; val other = EColors.Tile; val line = EColors.Line; val text = EColors.Text; val muted = EColors.Muted
+    val bgFill = Color(0xFF26332D); val other = Color(0xFF161C19); val line = Color(0xFF3A4741); val text = EColors.Text; val muted = EColors.Muted
     val small = TextStyle(color = text, fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
     val tiny = TextStyle(color = muted, fontSize = 9.sp, fontFamily = Body)
-    val unitOn = TextStyle(color = EColors.Lime, fontSize = 9.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
     val maxMw = (plants.maxOfOrNull { it.mw } ?: 1.0).coerceAtLeast(500.0)
-    Box(modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp)).background(EColors.Bg).clipToBounds()) {
+    Box(modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp)).background(Color(0xFF0A1014)).clipToBounds()) {
         Canvas(Modifier.fillMaxSize()
             .pointerInput(Unit) {
                 detectTransformGestures { c, pan, zoom, _ ->
@@ -299,16 +298,34 @@ private fun PowerCanvas(plants: List<PlantNow>, flows: Map<String, Double>, sele
                     if (pl.plant.key == selected) drawCircle(text, r + 4f / scale, o, style = Stroke(2f / scale))
                 }
             }
-            // labels in screen space
+            // labels in screen space (sizes in dp so they read the same on every screen density)
+            val dp = density
             plants.forEach { pl ->
                 val x = p.x(pl.plant.lon) * scale + off.x; val y = p.y(pl.plant.lat) * scale + off.y
-                if (pl.mw > 1 || scale > 2f) mapText(measurer, "${fmt0(pl.mw)} MW", Offset(x + 8f, y - 6f), small)
-                if (scale > 1.8f) mapText(measurer, pl.plant.name, Offset(x + 8f, y + 8f), tiny)
-                if (scale >= 2.5f) {  // zoomed in: every unit of the plant with its output
-                    pl.units.forEachIndexed { k, (n, v) ->
-                        val on = (v ?: 0.0) > 1.0
-                        mapText(measurer, "${com.ngerchev.energy.logic.PowerStats.unitLabel(n)}  ${if (on) fmt0(v!!) + " MW" else "спрян"}",
-                            Offset(x + 8f, y + 22f + k * 13f), if (on) unitOn else tiny, 260f)
+                if (scale < 2.5f) {
+                    if (pl.mw > 1) mapText(measurer, "${fmt0(pl.mw)} MW", Offset(x + 8 * dp, y - 8 * dp), small)
+                    if (scale > 1.6f) mapText(measurer, pl.plant.name, Offset(x + 8 * dp, y + 6 * dp), tiny)
+                } else {
+                    // zoomed in: a column chart of the plant's units next to the plant
+                    val n = pl.units.size.coerceAtLeast(1)
+                    val bw = 10 * dp; val gap = 4 * dp; val hMax = 54 * dp
+                    val w = n * bw + (n - 1) * gap + 16 * dp
+                    val left = x + 12 * dp; val top = y - hMax / 2 - 30 * dp
+                    if (left < size.width && top < size.height && left + w > 0 && top + hMax + 60 * dp > 0) {
+                        drawRoundRect(Color(0xE6101614), Offset(left, top), androidx.compose.ui.geometry.Size(w.coerceAtLeast(150 * dp), hMax + 58 * dp),
+                            androidx.compose.ui.geometry.CornerRadius(6 * dp))
+                        mapText(measurer, pl.plant.name, Offset(left + 8 * dp, top + 4 * dp), tiny, w.coerceAtLeast(150 * dp))
+                        mapText(measurer, "${fmt0(pl.mw)} MW", Offset(left + 8 * dp, top + 16 * dp), small)
+                        val ref = pl.units.maxOf { it.second ?: 0.0 }.coerceAtLeast(1.0).let { m -> if (pl.plant.kind == "nuclear") maxOf(m, 1050.0) else maxOf(m, 230.0) }
+                        val base = top + 30 * dp + hMax
+                        pl.units.forEachIndexed { k, (n2, v) ->
+                            val bx = left + 8 * dp + k * (bw + gap)
+                            val h = (((v ?: 0.0) / ref).toFloat().coerceIn(0f, 1f) * hMax).coerceAtLeast(2 * dp)
+                            val on = (v ?: 0.0) > 1.0
+                            drawRect(Color(0xFF26332D), Offset(bx, base - hMax), androidx.compose.ui.geometry.Size(bw, hMax))
+                            drawRect(if (on) plantColor(pl.plant.kind) else Color(0xFF5A6660), Offset(bx, base - h), androidx.compose.ui.geometry.Size(bw, h))
+                            mapText(measurer, com.ngerchev.energy.logic.PowerStats.unitLabel(n2).filter { it.isDigit() }, Offset(bx, base + 2 * dp), tiny, bw + gap)
+                        }
                     }
                 }
             }
@@ -317,7 +334,7 @@ private fun PowerCanvas(plants: List<PlantNow>, flows: Map<String, Double>, sele
                 val x = p.x(a.second) * scale + off.x; val y = p.y(a.first) * scale + off.y
                 val imp = v >= 0
                 mapText(measurer, "${PowerMap.NEIGHBOUR_NAMES[k] ?: k}\n${if (imp) "▶ внос" else "◀ износ"} ${fmt0(kotlin.math.abs(v))} MW",
-                    Offset(x - 40f, y - 14f), TextStyle(color = if (imp) Color(0xFF8EC5FF) else Color(0xFFC6F432), fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold))
+                    Offset(x - 40 * dp, y - 14 * dp), TextStyle(color = if (imp) Color(0xFF8EC5FF) else Color(0xFFC6F432), fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold))
             }
         }
         if (scale > 1.01f) Text("⟲ 1:1", color = EColors.OnLime, fontSize = 11.sp, fontFamily = Body, fontWeight = FontWeight.Bold,

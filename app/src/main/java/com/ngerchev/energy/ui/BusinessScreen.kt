@@ -283,7 +283,13 @@ fun TrendChart(points: List<Pair<String, Double>>, color: Color, unit: String, h
         Text(dateBg(p.first), color = EColors.Muted, fontSize = 11.sp, fontFamily = Body, style = TNUM, modifier = Modifier.weight(1f))
         Text("${fmtV(p.second)} $unit", color = EColors.Text, fontSize = 11.sp, fontFamily = Body, fontWeight = FontWeight.Bold, style = TNUM)
     }
-    Canvas(Modifier.fillMaxWidth().height(height.dp).padding(vertical = 6.dp).pointerInput(points) {
+    Row(Modifier.fillMaxWidth()) {
+    Column(Modifier.width(36.dp).height(height.dp).padding(vertical = 6.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        Text(fmtV(hi), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body, style = TNUM)
+        Text(fmtV((hi + lo) / 2), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body, style = TNUM)
+        Text(fmtV(lo), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body, style = TNUM)
+    }
+    Canvas(Modifier.weight(1f).height(height.dp).padding(vertical = 6.dp).pointerInput(points) {
         detectTapGestures { o -> sel = (o.x / size.width * (points.size - 1) + 0.5f).toInt().coerceIn(0, points.lastIndex) }
     }) {
         val n = points.size
@@ -300,12 +306,13 @@ fun TrendChart(points: List<Pair<String, Double>>, color: Color, unit: String, h
         }
         area.lineTo(x(n - 1), size.height); area.close()
         drawPath(area, Brush.verticalGradient(listOf(color.copy(alpha = 0.28f), color.copy(alpha = 0f))))
-        drawPath(line, color, style = Stroke(width = 3f))
-        drawLine(text.copy(alpha = 0.35f), Offset(x(sel), 0f), Offset(x(sel), size.height), 1.5f)
-        drawCircle(color, 8f, Offset(x(sel), y(points[sel].second)))
-        drawCircle(bg, 3.5f, Offset(x(sel), y(points[sel].second)))
+        drawPath(line, color, style = Stroke(width = 2.2.dp.toPx()))
+        drawLine(text.copy(alpha = 0.35f), Offset(x(sel), 0f), Offset(x(sel), size.height), 1.dp.toPx())
+        drawCircle(color, 5.dp.toPx(), Offset(x(sel), y(points[sel].second)))
+        drawCircle(bg, 2.dp.toPx(), Offset(x(sel), y(points[sel].second)))
     }
-    Row(Modifier.fillMaxWidth()) {
+    }
+    Row(Modifier.fillMaxWidth().padding(start = 36.dp)) {
         Text(dateBg(points.first().first), color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, style = TNUM, modifier = Modifier.weight(1f))
         Text(dateBg(points.last().first), color = EColors.Muted, fontSize = 10.sp, fontFamily = Body, style = TNUM)
     }

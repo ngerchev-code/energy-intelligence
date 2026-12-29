@@ -41,6 +41,13 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 
 private val sym = DecimalFormatSymbols(Locale("bg", "BG")).apply { groupingSeparator = ' '; decimalSeparator = ',' }
 private val f0 = DecimalFormat("#,##0", sym)
@@ -195,42 +202,69 @@ fun BarChart(
     values: List<Double>,
     labels: List<String>,
     modifier: Modifier = Modifier,
-    height: Dp = 120.dp,
+    height: Dp = 150.dp,
     labelEvery: Int = 6,
     highlight: Int? = null,
     colorFor: (Double) -> Color,
     average: Double? = null,
+    unit: String = "",
 ) {
     if (values.isEmpty()) return
     val maxV = max(values.max(), 0.0)
     val minV = min(values.min(), 0.0)
     val range = (maxV - minV).takeIf { it > 1e-9 } ?: 1.0
+    var sel by remember(values) { mutableStateOf<Int?>(null) }
     Column(modifier) {
-        Canvas(Modifier.fillMaxWidth().height(height)) {
-            val n = values.size
-            val slot = size.width / n
-            val gap = if (slot < 3.dp.toPx()) 0f else (slot * 0.22f).coerceIn(1.dp.toPx(), 4.dp.toPx())
-            val zeroY = (maxV / range * size.height).toFloat()
-            values.forEachIndexed { i, v ->
-                val minH = 4.dp.toPx()
-                val c = if (highlight == i) EColors.Lime else colorFor(v)
-                val (y, h) = if (v >= 0) {
-                    val top = ((maxV - v) / range * size.height).toFloat()
-                    val hh = (zeroY - top).coerceAtLeast(minH)
-                    (zeroY - hh) to hh
-                } else {
-                    val bottom = ((maxV - v) / range * size.height).toFloat()
-                    zeroY to (bottom - zeroY).coerceAtLeast(minH)
-                }
-                drawRoundRect(c, Offset(i * slot + gap / 2, y), Size(slot - gap, h), CornerRadius(if (slot < 6.dp.toPx()) 0f else 4.dp.toPx()))
-            }
-            if (average != null) {
-                val y = ((maxV - average) / range * size.height).toFloat()
-                drawLine(EColors.Text.copy(alpha = 0.45f), Offset(0f, y), Offset(size.width, y), 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)))
+        // tapped bar: label and exact value
+        val s = sel
+        Row(Modifier.fillMaxWidth().height(18.dp)) {
+            if (s != null && s in values.indices) {
+                Text(labels.getOrElse(s) { "" }, color = EColors.Muted, fontSize = 11.sp, fontFamily = Body, modifier = Modifier.weight(1f))
+                Text("${fmt1(values[s])} $unit".trim(), color = EColors.Lime, fontSize = 12.sp, fontFamily = Body, fontWeight = FontWeight.Bold,
+                    style = TextStyle(fontFeatureSettings = "tnum"))
+            } else {
+                Text("докосни колона за стойност", color = EColors.Muted.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = Body)
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.width(38.dp).height(height), verticalArrangement = Arrangement.SpaceBetween) {
+                Text(fmt0(maxV), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body)
+                Text(fmt0((maxV + minV) / 2), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body)
+                Text(fmt0(minV), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body)
+            }
+            Canvas(Modifier.weight(1f).height(height).pointerInput(values) {
+                detectTapGestures { o -> val k = (o.x / size.width * values.size).toInt().coerceIn(0, values.lastIndex); sel = if (sel == k) null else k }
+            }) {
+                val n = values.size
+                val slot = size.width / n
+                val gap = if (slot < 3.dp.toPx()) 0f else (slot * 0.22f).coerceIn(1.dp.toPx(), 4.dp.toPx())
+                val zeroY = (maxV / range * size.height).toFloat()
+                for (g in 0..2) {
+                    val y = size.height * g / 2f
+                    drawLine(EColors.Line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 8f)))
+                }
+                values.forEachIndexed { i, v ->
+                    val minH = 3.dp.toPx()
+                    val c = if (highlight == i || sel == i) EColors.Lime else colorFor(v)
+                    val (y, h) = if (v >= 0) {
+                        val top = ((maxV - v) / range * size.height).toFloat()
+                        val hh = (zeroY - top).coerceAtLeast(minH)
+                        (zeroY - hh) to hh
+                    } else {
+                        val bottom = ((maxV - v) / range * size.height).toFloat()
+                        zeroY to (bottom - zeroY).coerceAtLeast(minH)
+                    }
+                    drawRoundRect(c, Offset(i * slot + gap / 2, y), Size(slot - gap, h), CornerRadius(if (slot < 6.dp.toPx()) 0f else 3.dp.toPx()))
+                }
+                if (minV < 0) drawLine(EColors.Text.copy(alpha = 0.5f), Offset(0f, zeroY), Offset(size.width, zeroY), 1.dp.toPx())
+                if (average != null) {
+                    val y = ((maxV - average) / range * size.height).toFloat()
+                    drawLine(EColors.Text.copy(alpha = 0.55f), Offset(0f, y), Offset(size.width, y), 1.5.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)))
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp, start = 38.dp)) {
             labels.forEachIndexed { i, l ->
                 Text(if (i % labelEvery == 0) l else "", color = EColors.Muted, fontSize = 10.sp, fontFamily = Body,
                     maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
@@ -262,27 +296,50 @@ fun ShareBar(label: String, value: Double, total: Double, color: Color, valueTex
 fun StackedChart(
     columns: List<List<Pair<Color, Double>>>,
     labels: List<String>,
-    height: Dp = 150.dp,
+    height: Dp = 170.dp,
     labelEvery: Int = 6,
+    unit: String = "",
 ) {
     if (columns.isEmpty()) return
     val maxSum = columns.maxOf { c -> c.sumOf { max(it.second, 0.0) } }.takeIf { it > 0 } ?: 1.0
+    var sel by remember(columns) { mutableStateOf<Int?>(null) }
     Column {
-        Canvas(Modifier.fillMaxWidth().height(height)) {
-            val slot = size.width / columns.size
-            val gap = if (slot < 3.dp.toPx()) 0f else (slot * 0.2f).coerceIn(1.dp.toPx(), 4.dp.toPx())
-            columns.forEachIndexed { i, col ->
-                var y = size.height
-                col.forEach { (c, v) ->
-                    val h = (max(v, 0.0) / maxSum * size.height).toFloat()
-                    if (h > 0f) {
-                        drawRect(c, Offset(i * slot + gap / 2, y - h), Size(slot - gap, h))
-                        y -= h
+        val s = sel
+        Row(Modifier.fillMaxWidth().height(18.dp)) {
+            if (s != null && s in columns.indices) {
+                Text(labels.getOrElse(s) { "" }, color = EColors.Muted, fontSize = 11.sp, fontFamily = Body, modifier = Modifier.weight(1f))
+                Text("${fmt0(columns[s].sumOf { max(it.second, 0.0) })} $unit".trim(), color = EColors.Lime, fontSize = 12.sp, fontFamily = Body,
+                    fontWeight = FontWeight.Bold)
+            } else Text("докосни колона за сумата", color = EColors.Muted.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = Body)
+        }
+        Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.width(38.dp).height(height), verticalArrangement = Arrangement.SpaceBetween) {
+                Text(fmt0(maxSum), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body)
+                Text(fmt0(maxSum / 2), color = EColors.Muted, fontSize = 9.sp, fontFamily = Body)
+                Text("0", color = EColors.Muted, fontSize = 9.sp, fontFamily = Body)
+            }
+            Canvas(Modifier.weight(1f).height(height).pointerInput(columns) {
+                detectTapGestures { o -> val k = (o.x / size.width * columns.size).toInt().coerceIn(0, columns.lastIndex); sel = if (sel == k) null else k }
+            }) {
+                val slot = size.width / columns.size
+                val gap = if (slot < 3.dp.toPx()) 0f else (slot * 0.2f).coerceIn(1.dp.toPx(), 4.dp.toPx())
+                for (g in 0..2) {
+                    val y = size.height * g / 2f
+                    drawLine(EColors.Line, Offset(0f, y), Offset(size.width, y), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 8f)))
+                }
+                columns.forEachIndexed { i, col ->
+                    var y = size.height
+                    col.forEach { (c, v) ->
+                        val h = (max(v, 0.0) / maxSum * size.height).toFloat()
+                        if (h > 0f) {
+                            drawRect(if (sel == null || sel == i) c else c.copy(alpha = 0.45f), Offset(i * slot + gap / 2, y - h), Size(slot - gap, h))
+                            y -= h
+                        }
                     }
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp, start = 38.dp)) {
             labels.forEachIndexed { i, l ->
                 Text(if (i % labelEvery == 0) l else "", color = EColors.Muted, fontSize = 10.sp, fontFamily = Body,
                     maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
