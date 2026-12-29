@@ -19,6 +19,8 @@ from zoneinfo import ZoneInfo
 SOFIA = ZoneInfo("Europe/Sofia")
 UTC = dt.timezone.utc
 TECH = {"solar": "B16", "wind": "B19"}
+VERSION = 2
+MIN_HOURS = 20 * 24  # a month needs at least 20 days of prices to be shown
 
 
 class Prices:
@@ -49,8 +51,11 @@ def monthly(gen: dict[str, list[tuple[dt.datetime, float]]], prices: list[tuple[
     for i, (t, v) in enumerate(ps):
         nxt = ps[i + 1][0] if i + 1 < len(ps) else t + ((t - ps[i - 1][0]) if i > 0 else dt.timedelta(hours=1))
         h = min((nxt - t).total_seconds() / 3600, 1.0)
-        m = months.setdefault(t.astimezone(SOFIA).strftime("%Y-%m"), {"bh": 0.0, "bs": 0.0, "neg_h": 0.0})
+        lt = t.astimezone(SOFIA)
+        m = months.setdefault(lt.strftime("%Y-%m"), {"bh": 0.0, "bs": 0.0, "neg_h": 0.0})
         m["bh"] += h; m["bs"] += v * h
+        ph = m.setdefault("ph", [[0.0, 0.0] for _ in range(24)])
+        ph[lt.hour][0] += v * h; ph[lt.hour][1] += h
         if v < 0:
             m["neg_h"] += h
     for tech, pts in gen.items():
@@ -62,8 +67,11 @@ def monthly(gen: dict[str, list[tuple[dt.datetime, float]]], prices: list[tuple[
             p = pr.at(t)
             if p is None:
                 continue
-            m = months.setdefault(t.astimezone(SOFIA).strftime("%Y-%m"), {"bh": 0.0, "bs": 0.0, "neg_h": 0.0})
+            lt = t.astimezone(SOFIA)
+            m = months.setdefault(lt.strftime("%Y-%m"), {"bh": 0.0, "bs": 0.0, "neg_h": 0.0})
             e = mw * h
+            gp = m.setdefault(f"{tech}_ph", [0.0] * 24)
+            gp[lt.hour] += e
             m[f"{tech}_mwh"] = m.get(f"{tech}_mwh", 0.0) + e
             m[f"{tech}_rev"] = m.get(f"{tech}_rev", 0.0) + e * p
             if p <= 0:
@@ -71,22 +79,28 @@ def monthly(gen: dict[str, list[tuple[dt.datetime, float]]], prices: list[tuple[
     out = []
     for k in sorted(months):
         m = months[k]
-        if m["bh"] <= 0:
+        if m["bh"] < MIN_HOURS:  # partial month at the edges of the 365-day window
             continue
         base = m["bs"] / m["bh"]
-        row = dict(month=k, base=round(base, 2), neg_hours=round(m["neg_h"], 2))
+        days = m["bh"] / 24
+        row = dict(month=k, base=round(base, 2), neg_hours=round(m["neg_h"], 2),
+                   price_by_hour=[round(s / hh, 1) if hh else None for s, hh in m.get("ph", [])])
+        evening = [s / hh for s, hh in m.get("ph", [])[18:22] if hh]
+        if evening:
+            row["evening"] = round(sum(evening) / len(evening), 2)
         for tech in gen:
             mwh = m.get(f"{tech}_mwh", 0.0)
             if mwh > 0:
                 cap = m[f"{tech}_rev"] / mwh
                 row[tech] = dict(mwh=round(mwh), capture=round(cap, 2), ratio=round(cap / base * 100, 1) if base else None,
-                                 neg_share=round(m.get(f"{tech}_neg", 0.0) / mwh * 100, 1))
+                                 neg_share=round(m.get(f"{tech}_neg", 0.0) / mwh * 100, 1),
+                                 mw_by_hour=[round(e / days, 1) for e in m.get(f"{tech}_ph", [0.0] * 24)])
         out.append(row)
     return out
 
 
 def build(prev: dict | None, now: dt.datetime, fetch_gen, fetch_prices, log=print) -> dict | None:
-    if prev and prev.get("retrieved_at", "")[:10] == now.astimezone(UTC).strftime("%Y-%m-%d"):
+    if prev and prev.get("v") == VERSION and prev.get("retrieved_at", "")[:10] == now.astimezone(UTC).strftime("%Y-%m-%d"):
         return prev
     end = now.astimezone(SOFIA).replace(hour=0, minute=0, second=0, microsecond=0)
     start = end - dt.timedelta(days=365)
@@ -103,7 +117,7 @@ def build(prev: dict | None, now: dt.datetime, fetch_gen, fetch_prices, log=prin
     rows = monthly(gen, prices)
     if not rows:
         return prev
-    return dict(retrieved_at=now.astimezone(UTC).strftime("%Y-%m-%dT%H:%MZ"), period=[start.date().isoformat(), (end - dt.timedelta(days=1)).date().isoformat()],
+    return dict(v=VERSION, retrieved_at=now.astimezone(UTC).strftime("%Y-%m-%dT%H:%MZ"), period=[start.date().isoformat(), (end - dt.timedelta(days=1)).date().isoformat()],
                 months=rows, source="ENTSO-E Transparency Platform (A75 генерация по тип, A44 цени ден напред)",
                 source_url="https://transparency.entsoe.eu", kind="history", unit="€/MWh, MWh, %", resolution="P1M (от 15/60-мин. данни)",
                 license="ENTSO-E Transparency Platform, reuse with attribution",

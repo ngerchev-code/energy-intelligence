@@ -77,6 +77,7 @@ fun CaptureScreen(c: CaptureData?, padding: PaddingValues) {
                 }
             }
         }
+        if (tab == 0) item { DuckCurveTile(c.months) }
         if (tab == 0) item {
             Tile(padding = 12.dp, color = EColors.Track) {
                 SectionTitle("Какво значи за PV + батерия")
