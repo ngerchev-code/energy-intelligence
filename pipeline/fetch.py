@@ -38,6 +38,7 @@ import tutorial  # noqa: E402
 import mix30  # noqa: E402
 import commodities  # noqa: E402
 import bess  # noqa: E402
+import carbon  # noqa: E402
 import infra  # noqa: E402
 import ships  # noqa: E402
 import strategy  # noqa: E402
@@ -1022,6 +1023,22 @@ def main():
                 json.dump(com, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         log(f"commodities failed: {e}")
+    try:  # CO2 (EEX EUA auctions) and clean spark / lignite spreads; must never break the feed
+        def _cur(n):  # this run's file if written, else the previous one
+            try:
+                with open(f"{OUT}/{n}", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return load_prev(n)
+        _b = _cur("bess.json") or {}
+        _c = ((_cur("commodities.json") or {}).get("sections") or {}).get("bgh") or {}
+        cb = carbon.build(load_prev("carbon.json"), NOW, _b.get("days"),
+                          ((_c.get("segments") or {}).get("DA") or {}).get("days"), log=log)
+        if cb:
+            with open(f"{OUT}/carbon.json", "w", encoding="utf-8") as f:
+                json.dump(cb, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"carbon failed: {e}")
     try:  # tankers and LNG carriers from live AIS (needs AISSTREAM_API_KEY)
         sh = ships.build(load_prev("ships.json"), NOW, os.environ.get("AISSTREAM_API_KEY", "").strip(), log=log)
         with open(f"{OUT}/ships.json", "w", encoding="utf-8") as f:
