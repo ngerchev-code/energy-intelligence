@@ -412,8 +412,44 @@ def build_units(actual: list[dict], installed: list[dict]) -> list[dict]:
     return out
 
 
+def parse_a95(body: bytes) -> dict[str, float]:
+    """ENTSO-E A95 configuration document -> {generating unit mRID: nominal power MW}."""
+    root = ET.fromstring(body)
+    out: dict[str, float] = {}
+    for el in root.iter():
+        if el.tag.split("}")[-1] != "GeneratingUnit_PowerSystemResources":
+            continue
+        mrid = nom = None
+        for c in el:
+            n = c.tag.split("}")[-1]
+            if n == "mRID" and c.text:
+                mrid = c.text.strip()
+            elif n == "nominalP" and c.text:
+                try:
+                    nom = float(c.text)
+                except ValueError:
+                    pass
+        if mrid and nom:
+            out[mrid] = nom
+    return out
+
+
+def unit_capacity_a95() -> dict[str, float]:
+    if not TOKEN:
+        return {}
+    q = {"documentType": "A95", "businessType": "B11", "BiddingZone_Domain": ZONES["BG"][1],
+         "Implementation_DateAndOrTime": NOW.astimezone(SOFIA).strftime("%Y-%m-%d"), "securityToken": TOKEN}
+    try:
+        caps = parse_a95(http_get(ENTSOE_URL + "?" + urllib.parse.urlencode(q), timeout=60))
+        log(f"  entsoe unit capacity (A95): {len(caps)} units")
+        return caps
+    except Exception as e:
+        log(f"  entsoe unit capacity (A95): ERROR {e}")
+        return {}
+
+
 def units_bg(prev: dict | None) -> dict | None:
-    """Actual generation per production unit (ENTSO-E 16.1.D, A73; units >= 100 MW) + installed capacity (A71).
+    """Actual generation per production unit (ENTSO-E 16.1.D, A73; units >= 100 MW) + nominal power (A95 master data).
     A73 allows at most one day per request: the last 24 hours are asked for."""
     if not TOKEN:
         return None
@@ -422,17 +458,15 @@ def units_bg(prev: dict | None) -> dict | None:
                      "periodStart": _ts(end - dt.timedelta(hours=24)), "periodEnd": _ts(end)}, "generation per unit BG")
     if not actual:
         return None
-    # Installed capacity per unit changes rarely: once a day, otherwise carried over from the last feed.
+    # Installed capacity per generating unit changes rarely: once a day, otherwise carried over from the last feed.
+    # Source: ENTSO-E master data A95 (production and generation units, nominalP per generating unit). The yearly
+    # A71 report is per production unit (whole plant) and its IDs do not match the A73 generator IDs.
     old_cap = {u["id"]: u.get("installed") for u in (prev or {}).get("units", []) if u.get("installed") is not None}
-    installed: list[dict] = []
+    caps: dict[str, float] = {}
     if not old_cap or (prev or {}).get("installed_at", "")[:10] != iso(NOW)[:10]:
-        y0 = dt.datetime(NOW.year, 1, 1, tzinfo=SOFIA).astimezone(UTC)
-        y1 = dt.datetime(NOW.year + 1, 1, 1, tzinfo=SOFIA).astimezone(UTC)
-        installed = entsoe({"documentType": "A71", "processType": "A33", "in_Domain": ZONES["BG"][1],
-                            "periodStart": _ts(y0), "periodEnd": _ts(y1)}, "installed capacity per unit BG")
-    installed_at = iso(NOW) if installed else (prev or {}).get("installed_at")
-    if not installed:
-        installed = [{"unit_id": k, "points": [(NOW, v)]} for k, v in old_cap.items()]
+        caps = unit_capacity_a95()
+    installed_at = iso(NOW) if caps else (prev or {}).get("installed_at")
+    installed = [{"unit_id": k, "points": [(NOW, v)]} for k, v in (caps or old_cap).items()]
     units = build_units(actual, installed)
     if not units:
         return None
