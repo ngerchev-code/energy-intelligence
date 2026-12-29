@@ -69,6 +69,9 @@ fun PlantSheet(plant: Plant, data: MarketData, times: List<ZonedDateTime>, idx: 
                         .padding(horizontal = 14.dp, vertical = 6.dp))
             }
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                data.units30?.let { u3 -> com.ngerchev.energy.logic.Units30Logic.plants(u3).firstOrNull { it.key == plant.key } }?.let { h ->
+                    item { Column { SectionTitle("Последните ${h.daily.size} дни", "ENTSO-E · по блокове"); Plant30Card(h, startOpen = true) } }
+                }
                 // live
                 item {
                     Tile {

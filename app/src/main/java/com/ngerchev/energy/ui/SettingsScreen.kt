@@ -52,6 +52,7 @@ enum class Screen(val title: String, val short: String) {
     PRODUCTION("Производство", "Производство"),
     TRADE("Пренос и търговия", "Пренос"),
     POWERMAP("Карта на производството", "Карта"),
+    PLANTS30("Централи · 30 дни", "Централи"),
     ARB("Батерия · приход по дни", "Приход"),
     BESS("BESS анализатор", "BESS"),
     PVBESS("PV + BESS инвестиция", "PV+BESS"),
@@ -73,7 +74,7 @@ private data class SectionGroup(val title: String, val sub: String, val color: C
 
 private val GROUPS = listOf(
     SectionGroup("Производство и мониторинг", "на живо · централи · микс", Color(0xFF39FF88), 1, listOf(
-        Screen.POWERMAP to "MAP", Screen.PRODUCTION to "PWR", Screen.MIX30 to "MIX", Screen.TRADE to "GRID")),
+        Screen.POWERMAP to "MAP", Screen.PLANTS30 to "30D", Screen.PRODUCTION to "PWR", Screen.MIX30 to "MIX", Screen.TRADE to "GRID")),
     SectionGroup("Море и кораби", "танкери · LNG · пристанища", Color(0xFF3DB8FF), 1, listOf(Screen.SHIPS to "SEA")),
     SectionGroup("Пазари и цени", "ток · газ · горива · суровини", Color(0xFFFFC247), 1, listOf(
         Screen.BUSINESS to "CMD", Screen.CARBON to "CO₂", Screen.MARKET to "DAM", Screen.EUROPE to "EU")),
