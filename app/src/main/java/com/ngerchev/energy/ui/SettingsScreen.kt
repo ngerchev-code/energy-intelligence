@@ -164,6 +164,7 @@ fun SettingsScreen(data: MarketData?, theme: Int, onTheme: (Int) -> Unit, paddin
                     { l -> if (l != null) onTheme(idx[names.indexOf(l)]) }, allLabel = null)
             }
         }
+        item { AlertsTile() }
         item {
             Tile {
                 SectionTitle("Източници на данни", feed?.let { "сървър: ${fmtTime(it.generatedAt)}" })
