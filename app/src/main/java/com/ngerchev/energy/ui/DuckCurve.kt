@@ -61,7 +61,7 @@ fun DuckCurveTile(months: List<CaptureMonth>) {
             fun ys(v: Double) = (bottom - (bottom - top) * (v / sMax) * 0.85).toFloat()
             listOf(pMin, (pMin + pMax) / 2, pMax).forEach { v ->
                 drawLine(grid, Offset(left, yp(v)), Offset(size.width, yp(v)), 1f)
-                mapText(measurer, fmt0(v), TextStyle(color = muted, fontSize = 9.sp), Offset(0f, yp(v) - 6.dp.toPx()))
+                mapText(measurer, fmt0(v), Offset(0f, yp(v) - 6.dp.toPx()), TextStyle(color = muted, fontSize = 9.sp))
             }
             if (pMin < 0) drawLine(muted, Offset(left, yp(0.0)), Offset(size.width, yp(0.0)), 2f)
             solar?.let { s ->
@@ -81,7 +81,7 @@ fun DuckCurveTile(months: List<CaptureMonth>) {
             drawLine(text.copy(alpha = 0.5f), Offset(x(hour.toFloat()), top), Offset(x(hour.toFloat()), bottom), 1.dp.toPx())
             prices.getOrNull(hour)?.let { drawCircle(line, 4.dp.toPx(), Offset(x(hour.toFloat()), yp(it))) }
             listOf(0, 6, 12, 18, 23).forEach { h ->
-                mapText(measurer, "%02d".format(h), TextStyle(color = muted, fontSize = 9.sp), Offset(x(h.toFloat()) - 6.dp.toPx(), bottom + 3.dp.toPx()))
+                mapText(measurer, "%02d".format(h), Offset(x(h.toFloat()) - 6.dp.toPx(), bottom + 3.dp.toPx()), TextStyle(color = muted, fontSize = 9.sp))
             }
         }
         Text("%02d:00 – цена %s €/MWh%s".format(hour, prices.getOrNull(hour)?.let { fmt0(it) } ?: "—",
