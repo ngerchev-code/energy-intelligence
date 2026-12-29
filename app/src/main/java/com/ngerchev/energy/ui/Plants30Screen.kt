@@ -120,7 +120,7 @@ fun Plant30Card(p: Plant30, share: Double? = null, startOpen: Boolean = false) {
                     val cf = un.installed?.takeIf { it > 0 && un.days.isNotEmpty() }?.let { mwh / (it * 24 * un.days.size) * 100 }
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                         Text(PowerStats.unitLabel(un.name), color = EColors.Text, fontSize = 12.sp, fontFamily = Body, modifier = Modifier.weight(1.4f), maxLines = 1)
-                        listOf(un.installed?.let { fmt0(it) } ?: "—" to 0.8f, gwh(mwh) to 0.9f, (cf?.let { fmt0(it) } ?: "—") to 0.9f,
+                        listOf((un.installed?.let { fmt0(it) } ?: "—") to 0.8f, gwh(mwh) to 0.9f, (cf?.let { fmt0(it) } ?: "—") to 0.9f,
                             un.days.count { it.mwh < 1 }.toString() to 0.8f, un.days.sumOf { it.starts }.toString() to 0.7f).forEach { (v, w) ->
                             Text(v, color = EColors.Text, fontSize = 12.sp, fontFamily = Body, style = TNP, textAlign = TextAlign.End, modifier = Modifier.weight(w))
                         }
