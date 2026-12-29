@@ -45,11 +45,11 @@ class AlertStore(context: Context) {
         get() = AlertSettings(
             p.getBoolean("neg", true), p.getBoolean("bat", true), p.getFloat("bat_eur", 250f).toDouble(),
             p.getBoolean("peak", true), p.getFloat("peak_eur", 300f).toDouble(),
-            p.getBoolean("co2", true), p.getFloat("co2_pct", 5f).toDouble(), p.getBoolean("gas", true), p.getFloat("gas_pct", 8f).toDouble(), p.getBoolean("weekly", true))
+            p.getBoolean("co2", true), p.getFloat("co2_pct", 5f).toDouble(), p.getBoolean("gas", true), p.getFloat("gas_pct", 8f).toDouble(), p.getBoolean("weekly", true), p.getBoolean("stops", true))
         set(s) {
             p.edit().putBoolean("neg", s.negative).putBoolean("bat", s.battery).putFloat("bat_eur", s.batteryEur.toFloat())
                 .putBoolean("peak", s.peak).putFloat("peak_eur", s.peakEur.toFloat()).putBoolean("co2", s.co2)
-                .putFloat("co2_pct", s.co2Pct.toFloat()).putBoolean("gas", s.gas).putFloat("gas_pct", s.gasPct.toFloat()).putBoolean("weekly", s.weekly).apply()
+                .putFloat("co2_pct", s.co2Pct.toFloat()).putBoolean("gas", s.gas).putFloat("gas_pct", s.gasPct.toFloat()).putBoolean("weekly", s.weekly).putBoolean("stops", s.stops).apply()
         }
 
     /** key|epochDay, pruned after 60 days. */
@@ -75,8 +75,9 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
         val carbon = get("carbon.json")?.let { runCatching { CarbonLogic.parse(it) }.getOrNull() }
         val gas = get("commodities.json")?.let { runCatching { CommodityLogic.parse(it).bgh["DA"] }.getOrNull() }
         val weekly = get("weekly.json")?.let { runCatching { com.ngerchev.energy.logic.WeeklyLogic.parse(it) }.getOrNull() }
-        if (arb == null && carbon == null && gas == null && weekly == null) return@withContext Result.retry()
-        val fresh = AlertRules.fresh(AlertRules.evaluate(store.settings, arb, carbon, gas, weekly), store.sent())
+        val units = get("feed.json")?.let { runCatching { FeedParser.parse(it).units }.getOrNull() }
+        if (arb == null && carbon == null && gas == null && weekly == null && units == null) return@withContext Result.retry()
+        val fresh = AlertRules.fresh(AlertRules.evaluate(store.settings, arb, carbon, gas, weekly, units), store.sent())
         store.lastCheck = System.currentTimeMillis()
         if (fresh.isNotEmpty() && notify(applicationContext, fresh.take(4))) {
             store.markSent(fresh.map { it.key })
@@ -111,7 +112,7 @@ class AlertWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             if (!canNotify(ctx)) return false
             val nm = ctx.getSystemService(NotificationManager::class.java)
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Пазарни сигнали", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Отрицателна цена утре, пик, печалба за батерия, скок на CO₂ и газа"
+                description = "Отрицателна цена утре, пик, печалба за батерия, скок на CO₂ и газа, спрял блок, седмичен бюлетин"
             })
             alerts.forEach { a ->
                 val open = Intent(ctx, MainActivity::class.java).putExtra(MainActivity.EXTRA_SCREEN, a.screen)

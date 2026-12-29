@@ -71,6 +71,7 @@ fun AlertsTile() {
             if (s.co2) Choices(listOf(3.0, 5.0, 8.0), s.co2Pct, "%") { save(s.copy(co2Pct = it)) }
             SwitchRow("Скок на газа", "Balkan Gas Hub, ден напред спрямо предния ден", s.gas) { save(s.copy(gas = it)) }
             if (s.gas) Choices(listOf(5.0, 8.0, 12.0), s.gasPct, "%") { save(s.copy(gasPct = it)) }
+            SwitchRow("Спрял голям блок", "АЕЦ, ТЕЦ на лигнит, въглища и газ ≥ 100 MW", s.stops) { save(s.copy(stops = it)) }
             SwitchRow("Седмичен бюлетин", "в понеделник, когато е готов", s.weekly) { save(s.copy(weekly = it)) }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

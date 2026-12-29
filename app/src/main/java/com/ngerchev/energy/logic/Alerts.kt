@@ -10,6 +10,7 @@ data class AlertSettings(
     val co2: Boolean = true, val co2Pct: Double = 5.0,
     val gas: Boolean = true, val gasPct: Double = 8.0,
     val weekly: Boolean = true,
+    val stops: Boolean = true,
 )
 
 /** One notification. [key] is unique per event, so the same event is never sent twice. */
@@ -21,8 +22,10 @@ object AlertRules {
     private fun f0(v: Double) = String.format(java.util.Locale.ROOT, "%.0f", v)
     private fun f1(v: Double) = String.format(java.util.Locale.ROOT, "%.1f", v).replace('.', ',')
 
-    fun evaluate(s: AlertSettings, arb: Arbitrage?, carbon: Carbon?, gasDays: List<GasDay>?, weekly: Weekly? = null): List<Alert> {
+    fun evaluate(s: AlertSettings, arb: Arbitrage?, carbon: Carbon?, gasDays: List<GasDay>?, weekly: Weekly? = null,
+                 units: List<com.ngerchev.energy.data.GenUnit>? = null): List<Alert> {
         val out = mutableListOf<Alert>()
+        if (s.stops) units?.let { out += stops(it) }
         weekly?.bulletins?.firstOrNull()?.let { b ->
             if (s.weekly) out += Alert("week:${b.week}", "Седмичен бюлетин ${d5(b.start)} – ${d5(b.end)}",
                 b.headlines.take(2).joinToString(" ").ifBlank { "Цени, производство, батерия, CO₂ и газ за миналата седмица." }, "WEEKLY")
@@ -54,6 +57,27 @@ object AlertRules {
                     "Balkan Gas Hub, ден напред ${d5(g.day)}: ${f1(g.vwap!!)} €/MWh.", "BUSINESS")
         }
         return out
+    }
+
+    private val THERMAL = listOf("nuclear", "lignite", "brown", "hard coal", "fossil gas", "coal")
+
+    /**
+     * A large thermal or nuclear unit (≥ 100 MW, ENTSO-E A73) that ran above half its nominal power in the last 24 h
+     * and is now below 5 %. Pumped storage and hydro start and stop every day and are left out.
+     */
+    fun stops(units: List<com.ngerchev.energy.data.GenUnit>): List<Alert> = units.mapNotNull { u ->
+        val cap = u.installed ?: return@mapNotNull null
+        if (cap < 100 || THERMAL.none { u.type.lowercase().contains(it) }) return@mapNotNull null
+        val pts = u.points.sortedBy { it.time }
+        val last = pts.lastOrNull() ?: return@mapNotNull null
+        if (last.value >= cap * 0.05) return@mapNotNull null
+        val hiIdx = pts.indexOfLast { it.value > cap * 0.5 }
+        if (hiIdx < 0 || hiIdx == pts.lastIndex) return@mapNotNull null
+        val stopAt = pts[hiIdx + 1].time.withZoneSameInstant(java.time.ZoneId.of("Europe/Sofia"))
+        val plant = PowerMap.plantOf(u.name)?.name ?: u.name
+        val hhmm = String.format(java.util.Locale.ROOT, "%02d:%02d", stopAt.hour, stopAt.minute)
+        Alert("stop:${u.id}:${stopAt.toLocalDate()}T${stopAt.hour}", "${plant}: ${PowerStats.unitLabel(u.name)} спря",
+            "Под 5 % от ${f0(cap)} MW от ~$hhmm на ${d5(stopAt.toLocalDate().toString())}; преди това ${f0(pts[hiIdx].value)} MW. ENTSO-E, по блокове.", "PLANTS30")
     }
 
     /** Alerts not sent before, in order; keys kept for 60 days are enough to avoid repeats. */
