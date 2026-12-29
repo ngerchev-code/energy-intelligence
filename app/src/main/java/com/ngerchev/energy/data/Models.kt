@@ -54,6 +54,8 @@ data class MarketData(
     val infra: com.ngerchev.energy.logic.Infra? = null,
     /** EUA auction price and clean spreads (feed/carbon.json). */
     val carbon: com.ngerchev.energy.logic.Carbon? = null,
+    /** Weekly bulletins (feed/weekly.json). */
+    val weekly: com.ngerchev.energy.logic.Weekly? = null,
 )
 
 data class LessonNews(val title: String, val link: String, val source: String)

@@ -39,6 +39,7 @@ import mix30  # noqa: E402
 import commodities  # noqa: E402
 import bess  # noqa: E402
 import carbon  # noqa: E402
+import weekly  # noqa: E402
 import infra  # noqa: E402
 import ships  # noqa: E402
 import strategy  # noqa: E402
@@ -1039,6 +1040,19 @@ def main():
                 json.dump(cb, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:
         log(f"carbon failed: {e}")
+    try:  # weekly bulletin (last complete Mon–Sun) from files already built; must never break the feed
+        def _cur2(n):
+            try:
+                with open(f"{OUT}/{n}", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception:
+                return load_prev(n)
+        wk = weekly.build(load_prev("weekly.json"), NOW, _cur2("bess.json"), _cur2("mix_30.json"), _cur2("carbon.json"), _cur2("commodities.json"))
+        if wk:
+            with open(f"{OUT}/weekly.json", "w", encoding="utf-8") as f:
+                json.dump(wk, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        log(f"weekly failed: {e}")
     try:  # tankers and LNG carriers from live AIS (needs AISSTREAM_API_KEY)
         sh = ships.build(load_prev("ships.json"), NOW, os.environ.get("AISSTREAM_API_KEY", "").strip(), log=log)
         with open(f"{OUT}/ships.json", "w", encoding="utf-8") as f:

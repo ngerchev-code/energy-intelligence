@@ -62,6 +62,7 @@ enum class Screen(val title: String, val short: String) {
     MIX30("Микс · 30 дни", "Микс 30 дни"),
     ANALYST("AI анализатор", "AI"),
     REPORTS("Отчети", "Отчети"),
+    WEEKLY("Седмичен бюлетин", "Бюлетин"),
     UPDATE("Обновяване", "Обновяване"),
     SETTINGS("Настройки", "Настройки"),
     MORE("Всички раздели", "Още"),
@@ -80,8 +81,8 @@ private val GROUPS = listOf(
         Screen.ARB to "BAT", Screen.BESS to "BESS", Screen.PVBESS to "PV", Screen.LAB to "LAB", Screen.RADAR to "RDR")),
     SectionGroup("Стратегия и кариера", "план · профил · форуми", Color(0xFFFF6E9C), 0, listOf(
         Screen.COMMAND to "HQ", Screen.PLAN90 to "90D", Screen.PROFILE to "CV", Screen.FORUMS to "FRM", Screen.VISION to "VIS")),
-    SectionGroup("Анализи и знание", "AI · отчети · новини · обучение", Color(0xFF4DD0C4), 0, listOf(
-        Screen.ANALYST to "AI", Screen.REPORTS to "RPT", Screen.NEWS to "NEWS", Screen.KNOWLEDGE to "?", Screen.TUTORIAL to "EDU")),
+    SectionGroup("Анализи и знание", "бюлетин · AI · отчети · новини · обучение", Color(0xFF4DD0C4), 1, listOf(
+        Screen.WEEKLY to "WK", Screen.ANALYST to "AI", Screen.REPORTS to "RPT", Screen.NEWS to "NEWS", Screen.KNOWLEDGE to "?", Screen.TUTORIAL to "EDU")),
     SectionGroup("Система", "обновяване · настройки", Color(0xFF9AA7A0), 0, listOf(
         Screen.HOME to "HOME", Screen.UPDATE to "UPD", Screen.SETTINGS to "SET")),
 )
@@ -147,6 +148,7 @@ private val MORE_SUB = mapOf(
     Screen.BUSINESS to "петрол · горива BG · газова борса · въглища · метали",
     Screen.ARB to "колко изкарва батерия 1 MW / 2 MWh всеки ден",
     Screen.CARBON to "квоти EU ETS · газова и лигнитна централа",
+    Screen.WEEKLY to "миналата седмица: цени, производство, батерия, CO₂, газ",
 )
 
 @Composable
