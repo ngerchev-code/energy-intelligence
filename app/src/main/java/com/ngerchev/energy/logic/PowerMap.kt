@@ -107,3 +107,52 @@ object PowerStats {
         return (if (m.groupValues[1].equals("GP", true)) "ХА " else "Бл. ") + m.groupValues[2]
     }
 }
+
+/** Published facts about a plant (each with its source); unknown = null, shown as „не е обявено“. */
+data class PlantInfo(
+    val type: String, val fuel: String, val owner: String?, val capacityMw: Double?, val unitsText: String?,
+    val commissioned: String?, val status: String?, val sources: List<Pair<String, String>>,
+)
+
+object PlantFacts {
+    private const val GEM = "Global Energy Monitor"
+    val INFO: Map<String, PlantInfo> = mapOf(
+        "kzl" to PlantInfo("Атомна електроцентрала", "Ядрено гориво (уран), реактори ВВЕР-1000", "АЕЦ Козлодуй ЕАД (БЕХ)", 2006.0,
+            "2 × ВВЕР-1000 (блокове 5 и 6), по 1003 MW нето", "блок 6 – в търговска експлоатация от 1993 г.", "в експлоатация",
+            listOf("World Nuclear Association" to "https://world-nuclear.org/information-library/country-profiles/countries-a-f/bulgaria",
+                "Wikipedia" to "https://en.wikipedia.org/wiki/Kozloduy_Nuclear_Power_Plant")),
+        "mi2" to PlantInfo("Кондензационна ТЕЦ", "Лигнитни въглища (мини „Марица изток“)", "ТЕЦ Марица изток 2 ЕАД (БЕХ)", 1602.0,
+            "8 блока", "1966 г. (разширена 1979–1995 г.)", "в експлоатация, част от блоковете не работят",
+            listOf(GEM to "https://www.gem.wiki/Maritsa_Iztok-2_power_station")),
+        "mi3" to PlantInfo("Кондензационна ТЕЦ", "Лигнитни въглища", "КонтурГлобал Марица Изток 3 АД", 900.0,
+            "4 × 225 MW", "1980 г.", "в експлоатация, част от блоковете не работят",
+            listOf(GEM to "https://www.gem.wiki/Maritsa_Iztok-3_power_station", "Wikipedia" to "https://en.wikipedia.org/wiki/Maritsa_Iztok_Complex")),
+        "mi1" to PlantInfo("Кондензационна ТЕЦ", "Лигнитни въглища", "AES (ЕЙ И ЕС – 3С Марица Изток 1)", 670.0,
+            "2 × 335 MW, със сероочистване", "3 юни 2011 г.", "в експлоатация",
+            listOf(GEM to "https://gem.wiki/AES_Galabovo_power_station", "Wikipedia" to "https://en.wikipedia.org/wiki/Maritsa_Iztok_Complex")),
+        "m3" to PlantInfo("ТЕЦ", "Въглища", null, 120.0, null, "1951 г.", "консервирана (по GEM)",
+            listOf(GEM to "https://gem.wiki/Maritsa_3_power_station", "Wikipedia" to "https://en.wikipedia.org/wiki/Maritsa_3_Power_Plant")),
+        "bd" to PlantInfo("Кондензационна ТЕЦ", "Въглища", null, 630.0, null, null, null,
+            listOf("Wikipedia" to "https://en.wikipedia.org/wiki/List_of_power_stations_in_Bulgaria")),
+        "ruse" to PlantInfo("Топлофикационна ТЕЦ (комбинирано производство)", "Въглища", "Топлофикация Русе", 400.0, null, "1964 г.", "в експлоатация",
+            listOf("Wikipedia" to "https://en.wikipedia.org/wiki/Ruse_Iztok_Power_Plant", GEM to "https://www.gem.wiki/Ruse_Iztok_power_station")),
+        "varna" to PlantInfo("ТЕЦ", "Газ", null, null, null, null, null, emptyList()),
+        "chaira" to PlantInfo("Помпено-акумулираща ВЕЦ", "Вода (помпа при излишък, генерира при недостиг)", "НЕК ЕАД", 840.0,
+            null, null, "в експлоатация", listOf("Wikipedia" to "https://en.wikipedia.org/wiki/Sestrimo_Hydro_Power_Plant")),
+        "sestrimo" to PlantInfo("ВЕЦ (каскада Белмекен–Сестримо–Чаира)", "Вода от яз. Белмекен", "НЕК ЕАД", 240.0,
+            "3 турбини", "1974 г.", "в експлоатация", listOf(GEM to "https://www.gem.wiki/Sestrimo_hydroelectric_plant")),
+    )
+
+    /** Market value of a production series at the day-ahead prices of the same intervals (MW × EUR/MWh × hours). */
+    fun marketValue(production: List<Pair<ZonedDateTime, Double>>, prices: List<Pair<ZonedDateTime, Double>>): Pair<Double, Double>? {
+        if (production.size < 2 || prices.isEmpty()) return null
+        val ps = prices.sortedBy { it.first }
+        var eur = 0.0; var mwh = 0.0
+        production.sortedBy { it.first }.zipWithNext { a, b ->
+            val h = java.time.Duration.between(a.first, b.first).toMinutes() / 60.0
+            val price = ps.lastOrNull { !it.first.isAfter(a.first) }?.second ?: return@zipWithNext
+            eur += a.second * h * price; mwh += a.second * h
+        }
+        return if (mwh <= 0) null else eur to mwh
+    }
+}

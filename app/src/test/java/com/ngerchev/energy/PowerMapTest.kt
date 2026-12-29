@@ -71,3 +71,16 @@ class PowerStatsTest {
         assertEquals(listOf(200.0, 150.0, 160.0), st.single().second)
     }
 }
+
+class PlantFactsTest {
+    @Test
+    fun marketValueAndFacts() {
+        val t0 = ZonedDateTime.parse("2026-12-28T10:00Z")
+        val prod = listOf(t0 to 100.0, t0.plusMinutes(15) to 200.0, t0.plusMinutes(30) to 0.0)
+        val prices = listOf(t0 to 50.0, t0.plusMinutes(15) to 100.0)
+        val (eur, mwh) = com.ngerchev.energy.logic.PlantFacts.marketValue(prod, prices)!!
+        assertEquals(100 * 0.25 * 50 + 200 * 0.25 * 100, eur, 1e-9)
+        assertEquals(75.0, mwh, 1e-9)
+        assertTrue(com.ngerchev.energy.logic.PowerMap.PLANTS.all { com.ngerchev.energy.logic.PlantFacts.INFO.containsKey(it.key) })
+    }
+}

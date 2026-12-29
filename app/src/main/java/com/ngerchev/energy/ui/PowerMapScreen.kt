@@ -124,13 +124,12 @@ fun PowerMapScreen(data: MarketData, padding: PaddingValues) {
                 }
                 Spacer(Modifier.height(8.dp))
                 PowerCanvas(plants, flows, selected, Modifier.fillMaxWidth().aspectRatio(1.35f)) { selected = it }
-                Text("Два пръста – увеличение (от ×2,5 – колони по блокове) · докосни централа – подробности", color = EColors.Muted,
+                Text("Два пръста – увеличение (от ×2,5 – колони по блокове) · докосни централа – пълна информация", color = EColors.Muted,
                     fontSize = 10.sp, fontFamily = Body, modifier = Modifier.padding(top = 4.dp))
                 Timeline(times, idx, playing, { idx = it; playing = false }) { playing = !playing }
                 Legend()
             }
         }
-        plants.firstOrNull { it.plant.key == selected }?.let { p -> item { PlantCard(p, units, times, idx) } }
         item { UnitsAnalysis(units, times, idx) { idx = it; playing = false } }
         item {
             Tile(padding = 12.dp) {
@@ -198,6 +197,9 @@ fun PowerMapScreen(data: MarketData, padding: PaddingValues) {
                 }
             }
         }
+    }
+    selected?.let { key -> PowerMap.PLANTS.firstOrNull { it.key == key } }?.let { pl ->
+        PlantSheet(pl, data, times, idx) { selected = null }
     }
 }
 
