@@ -166,6 +166,7 @@ private fun App(vm: MainViewModel, startScreen: String? = null) {
                         Screen.POWERMAP -> com.ngerchev.energy.ui.PowerMapScreen(data, pad)
                         Screen.ARB -> com.ngerchev.energy.ui.ArbScreen(data.arbitrage, pad)
                         Screen.CARBON -> com.ngerchev.energy.ui.CarbonScreen(data.carbon, pad)
+                        Screen.CAPTURE -> com.ngerchev.energy.ui.CaptureScreen(data.capture, pad)
                         Screen.WEEKLY -> com.ngerchev.energy.ui.WeeklyScreen(data.weekly, pad)
                         Screen.PLANTS30 -> com.ngerchev.energy.ui.Plants30Screen(data.units30, pad, data.arbitrage)
                         Screen.BESS -> BessScreen(data, bess, vm::updateBess, pad)
