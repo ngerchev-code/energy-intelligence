@@ -54,7 +54,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val labInput = MutableStateFlow(com.ngerchev.energy.ui.LabInput())
 
     /** 0 = system, 1 = dark, 2 = light. */
-    private val _theme = MutableStateFlow(prefs.getInt("theme", 1))
+    private val _theme = MutableStateFlow(prefs.getInt("theme", 2))
     val theme: StateFlow<Int> = _theme.asStateFlow()
     fun setTheme(v: Int) { _theme.value = v; prefs.edit().putInt("theme", v).apply() }
 

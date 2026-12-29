@@ -96,10 +96,10 @@ fun MoreScreen(padding: PaddingValues, go: (Screen) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         groups.forEach { g ->
-            item(span = { GridItemSpan(2) }) { GroupHeader(g) }
+            item(span = { GridItemSpan(2) }) { GroupHeader(g.copy(color = g.color.onTheme())) }
             g.items.forEachIndexed { i, (s, code) ->
                 val big = i < g.featured
-                item(span = { GridItemSpan(if (big) 2 else 1) }) { SectionCard(s, code, g.color, big) { go(s) } }
+                item(span = { GridItemSpan(if (big) 2 else 1) }) { SectionCard(s, code, g.color.onTheme(), big) { go(s) } }
             }
         }
     }

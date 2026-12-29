@@ -274,11 +274,12 @@ private fun PowerCanvas(plants: List<PlantNow>, flows: Map<String, Double>, sele
     var scale by remember { mutableFloatStateOf(1f) }
     var off by remember { mutableStateOf(Offset.Zero) }
     val measurer = rememberTextMeasurer()
-    val bgFill = Color(0xFF26332D); val other = Color(0xFF161C19); val line = Color(0xFF3A4741); val text = EColors.Text; val muted = EColors.Muted
+    val lt = Palette.light
+    val bgFill = if (lt) Color(0xFFF6F2E6) else Color(0xFF2C4038); val other = if (lt) Color(0xFFE2E7E2) else Color(0xFF1E2B2B); val line = if (lt) Color(0xFFAFBDB8) else Color(0xFF4A5C56); val sea = if (lt) Color(0xFFCDE5F4) else Color(0xFF10324A); val text = EColors.Text; val muted = EColors.Muted
     val small = TextStyle(color = text, fontSize = 10.sp, fontFamily = Body, fontWeight = FontWeight.Bold)
     val tiny = TextStyle(color = muted, fontSize = 9.sp, fontFamily = Body)
     val maxMw = (plants.maxOfOrNull { it.mw } ?: 1.0).coerceAtLeast(500.0)
-    Box(modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp)).background(Color(0xFF0A1014)).clipToBounds()) {
+    Box(modifier.clip(RoundedCornerShape(8.dp)).border(1.dp, EColors.Line, RoundedCornerShape(8.dp)).background(sea).clipToBounds()) {
         // static layer: borders, pipelines, every OSM object, gas/oil facilities (redrawn only on pan/zoom, not by the pulse)
         Canvas(Modifier.fillMaxSize()) {
             val p = ShipLogic.Projection(PM_LAT0, PM_LAT1, PM_LON0, PM_LON1, size.width, size.height)
