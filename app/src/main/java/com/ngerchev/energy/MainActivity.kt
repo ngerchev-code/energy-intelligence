@@ -84,8 +84,19 @@ class MainActivity : ComponentActivity() {
 
     private val vm: MainViewModel by viewModels()
 
+    private val askNotify = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {
+        com.ngerchev.energy.data.AlertWorker.sync(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val startScreen = intent?.getStringExtra(EXTRA_SCREEN)?.takeIf { n -> Screen.entries.any { it.name == n } }
+        val alerts = com.ngerchev.energy.data.AlertStore(this)
+        com.ngerchev.energy.data.AlertWorker.sync(this)
+        if (android.os.Build.VERSION.SDK_INT >= 33 && alerts.enabled && !alerts.asked) {  // asked once; later only from Settings
+            alerts.asked = true
+            askNotify.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -101,18 +112,20 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            EnergyTheme { App(vm) }
+            EnergyTheme { App(vm, startScreen) }
         }
     }
+
+    companion object { const val EXTRA_SCREEN = "screen" }
 }
 
 private val dockTabs = listOf(Screen.HOME, Screen.MARKET, Screen.EUROPE, Screen.NEWS, Screen.MORE)
 
 @Composable
-private fun App(vm: MainViewModel) {
+private fun App(vm: MainViewModel, startScreen: String? = null) {
     val state by vm.state.collectAsStateWithLifecycle()
     val bess by vm.bess.collectAsStateWithLifecycle()
-    var screenName by rememberSaveable { mutableStateOf(Screen.HOME.name) }
+    var screenName by rememberSaveable { mutableStateOf(startScreen ?: Screen.HOME.name) }
     var backName by rememberSaveable { mutableStateOf<String?>(null) }
     val screen = Screen.valueOf(screenName)
     val go: (Screen) -> Unit = { s ->
