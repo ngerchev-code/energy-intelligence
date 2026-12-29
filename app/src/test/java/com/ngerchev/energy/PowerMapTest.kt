@@ -65,7 +65,7 @@ class PowerStatsTest {
         assertEquals(160.0 to false, com.ngerchev.energy.logic.PowerStats.reference(a))
         assertEquals(210.0 to true, com.ngerchev.energy.logic.PowerStats.reference(b))
         assertEquals("Бл. 6", com.ngerchev.energy.logic.PowerStats.unitLabel("TPP_MI2_G6"))
-        assertEquals("Бл. 10", com.ngerchev.energy.logic.PowerStats.unitLabel("NPP KZL G10"))
+        assertEquals("Бл. 6", com.ngerchev.energy.logic.PowerStats.unitLabel("NPP KZL G10"))
         assertEquals("ХА 2", com.ngerchev.energy.logic.PowerStats.unitLabel("PSHPP_CHAIRA_GP2"))
         val st = com.ngerchev.energy.logic.PowerStats.stack(listOf(a, b), listOf(t0, t1, t2))
         assertEquals(listOf(200.0, 150.0, 160.0), st.single().second)

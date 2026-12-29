@@ -89,6 +89,8 @@ fun PlantSheet(plant: Plant, data: MarketData, times: List<ZonedDateTime>, idx: 
                                 Text("натоварване ${fmt0(f * 100.0)} %", color = EColors.Text, fontSize = 12.sp, fontFamily = Body, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                                 Text("лимит ${fmt0(cap)} MW ${if (installedUnits != null) "(ENTSO-E)" else "(инсталирана)"}", color = EColors.Muted, fontSize = 11.sp, fontFamily = Body)
                             }
+                            if (now > cap) Text("Производството е над обявената нетна мощност: ENTSO-E отчита реалното производство на генераторите " +
+                                "(след повишаване на мощността или брутно).", color = EColors.Muted, fontSize = 10.sp, fontFamily = Body)
                         }
                     }
                 }

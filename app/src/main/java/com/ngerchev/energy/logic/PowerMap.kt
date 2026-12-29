@@ -101,11 +101,25 @@ object PowerStats {
         }
     }.sortedByDescending { it.time }
 
-    /** Readable unit name: "TPP_MI2_G6" -> "Бл. 6", "NPP KZL G10" -> "Бл. 10", "PSHPP_CHAIRA_GP2" -> "ХА 2". */
+    /**
+     * Readable unit name from the ENTSO-E code.
+     * Kozloduy: ENTSO-E numbers the generators from the first unit on; units 1–4 (VVER-440, closed) had two
+     * turbogenerators each (G1–G8), so G9 = unit 5 and G10 = unit 6 (VVER-1000).
+     * Hydro plants (Chaira, Sestrimo): hydro-units (ХА), pumped-storage units are reversible (turbine/pump).
+     * Thermal plants: the generator number is the unit number.
+     */
     fun unitLabel(name: String): String {
-        val m = Regex("""(GP|G)\s*_?(\d+)$""", RegexOption.IGNORE_CASE).find(name.trim()) ?: return name
-        return (if (m.groupValues[1].equals("GP", true)) "ХА " else "Бл. ") + m.groupValues[2]
+        val n = name.trim().uppercase()
+        val num = Regex("""(GP|G)\s*_?(\d+)$""").find(n)?.groupValues?.get(2)?.toIntOrNull() ?: return name
+        return when {
+            n.startsWith("NPP KZL") || n.startsWith("NPP_KZL") -> "Бл. ${KZL_UNITS[num] ?: "G$num"}"
+            n.startsWith("PSHPP") || n.startsWith("HPP") -> "ХА $num"
+            else -> "Бл. $num"
+        }
     }
+
+    /** Kozloduy generator number (ENTSO-E) -> unit number. */
+    val KZL_UNITS = mapOf(9 to 5, 10 to 6)
 }
 
 /** Published facts about a plant (each with its source); unknown = null, shown as „не е обявено“. */
@@ -118,7 +132,7 @@ object PlantFacts {
     private const val GEM = "Global Energy Monitor"
     val INFO: Map<String, PlantInfo> = mapOf(
         "kzl" to PlantInfo("Атомна електроцентрала", "Ядрено гориво (уран), реактори ВВЕР-1000", "АЕЦ Козлодуй ЕАД (БЕХ)", 2006.0,
-            "2 × ВВЕР-1000 (блокове 5 и 6), по 1003 MW нето", "блок 6 – в търговска експлоатация от 1993 г.", "в експлоатация",
+            "Блок 5 и блок 6 – ВВЕР-1000, по 1003 MW нето (в ENTSO-E: G9 = блок 5, G10 = блок 6; блокове 1–4 са спрени)", "блок 6 – в търговска експлоатация от 1993 г.", "в експлоатация",
             listOf("World Nuclear Association" to "https://world-nuclear.org/information-library/country-profiles/countries-a-f/bulgaria",
                 "Wikipedia" to "https://en.wikipedia.org/wiki/Kozloduy_Nuclear_Power_Plant")),
         "mi2" to PlantInfo("Кондензационна ТЕЦ", "Лигнитни въглища (мини „Марица изток“)", "ТЕЦ Марица изток 2 ЕАД (БЕХ)", 1602.0,
@@ -130,17 +144,18 @@ object PlantFacts {
         "mi1" to PlantInfo("Кондензационна ТЕЦ", "Лигнитни въглища", "AES (ЕЙ И ЕС – 3С Марица Изток 1)", 670.0,
             "2 × 335 MW, със сероочистване", "3 юни 2011 г.", "в експлоатация",
             listOf(GEM to "https://gem.wiki/AES_Galabovo_power_station", "Wikipedia" to "https://en.wikipedia.org/wiki/Maritsa_Iztok_Complex")),
-        "m3" to PlantInfo("ТЕЦ", "Въглища", null, 120.0, null, "1951 г.", "консервирана (по GEM)",
+        "m3" to PlantInfo("ТЕЦ", "Кафяви въглища / лигнит (по ENTSO-E)", null, 120.0, "в ENTSO-E: 1 блок", "1951 г.", "GEM я води консервирана, но ENTSO-E отчита производство",
             listOf(GEM to "https://gem.wiki/Maritsa_3_power_station", "Wikipedia" to "https://en.wikipedia.org/wiki/Maritsa_3_Power_Plant")),
-        "bd" to PlantInfo("Кондензационна ТЕЦ", "Въглища", null, 630.0, null, null, null,
+        "bd" to PlantInfo("Кондензационна ТЕЦ", "Кафяви въглища / лигнит (по ENTSO-E)", null, 630.0, "3 блока (ENTSO-E: G1–G3)", null, null,
             listOf("Wikipedia" to "https://en.wikipedia.org/wiki/List_of_power_stations_in_Bulgaria")),
-        "ruse" to PlantInfo("Топлофикационна ТЕЦ (комбинирано производство)", "Въглища", "Топлофикация Русе", 400.0, null, "1964 г.", "в експлоатация",
+        "ruse" to PlantInfo("Топлофикационна ТЕЦ (комбинирано производство)", "Каменни въглища (по ENTSO-E)", "Топлофикация Русе", 400.0, "в ENTSO-E: блок 4", "1964 г.", "в експлоатация",
             listOf("Wikipedia" to "https://en.wikipedia.org/wiki/Ruse_Iztok_Power_Plant", GEM to "https://www.gem.wiki/Ruse_Iztok_power_station")),
-        "varna" to PlantInfo("ТЕЦ", "Газ", null, null, null, null, null, emptyList()),
-        "chaira" to PlantInfo("Помпено-акумулираща ВЕЦ", "Вода (помпа при излишък, генерира при недостиг)", "НЕК ЕАД", 840.0,
-            null, null, "в експлоатация", listOf("Wikipedia" to "https://en.wikipedia.org/wiki/Sestrimo_Hydro_Power_Plant")),
+        "varna" to PlantInfo("ТЕЦ", "Природен газ (по ENTSO-E)", null, null, "блокове 4, 5 и 6 (ENTSO-E)", null, null, emptyList()),
+        "chaira" to PlantInfo("Помпено-акумулираща ВЕЦ", "Вода (помпа при излишък, генерира при недостиг)", "НЕК ЕАД", 864.0,
+            "4 обратими хидроагрегата (турбина/помпа)", null, "в експлоатация", listOf("Wikipedia (каскада Белмекен–Сестримо–Чаира)" to "https://en.wikipedia.org/wiki/Sestrimo_Hydro_Power_Plant",
+                "World Power Plants (WRI GPPD)" to "https://worldpowerplants.com/en-us/countries/bulgaria/sestrimo")),
         "sestrimo" to PlantInfo("ВЕЦ (каскада Белмекен–Сестримо–Чаира)", "Вода от яз. Белмекен", "НЕК ЕАД", 240.0,
-            "3 турбини", "1974 г.", "в експлоатация", listOf(GEM to "https://www.gem.wiki/Sestrimo_hydroelectric_plant")),
+            "2 хидроагрегата в ENTSO-E", "1974 г.", "в експлоатация", listOf(GEM to "https://www.gem.wiki/Sestrimo_hydroelectric_plant")),
     )
 
     /** Market value of a production series at the day-ahead prices of the same intervals (MW × EUR/MWh × hours). */
